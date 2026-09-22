@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Заявка на арт-объекты</title>
+  <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="header">
     <div class="container header__inner">
       <div class="logo">
-        <span class="logo__mark">#</span>
-        <span class="logo__text">Московский спорт · Арт-объекты</span>
+        <img src="assets/logo.png" alt="Московский спорт" class="logo__img">
       </div>
       <nav class="nav">
         <button class="nav__btn nav__btn--active" data-tab="catalog">Каталог</button>
@@ -98,7 +98,7 @@
     <!-- ТАБ: Текстом -->
     <section class="tab" id="tab-text">
       <h2>Вставьте текст заявки</h2>
-      <p class="hint">ИИ-парсер (GigaChat) автоматически извлечёт мероприятие, даты и объекты.</p>
+      <p class="hint">ИИ-парсер автоматически извлечёт мероприятие, даты и объекты.</p>
       <textarea id="raw-text" rows="15" placeholder="Вставьте сюда текст заявки..."></textarea>
       <button class="btn btn--secondary" id="parse-text">Распознать через ИИ</button>
       <div id="parse-result" class="parse-result"></div>
