@@ -1,0 +1,34 @@
+// js/api.js
+const API = {
+  async post(payload) {
+    if (CONFIG.DEMO_MODE) {
+      // В демо-режиме просто эмулируем успешный ответ
+      console.log('DEMO POST:', payload);
+      await new Promise(r => setTimeout(r, 800));
+      return { success: true, applicationId: 'DEMO_' + Date.now() };
+    }
+    
+    const response = await fetch(CONFIG.API_URL, {
+      method: 'POST',
+      // Важно: text/plain обходит preflight CORS в Apps Script
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status);
+    }
+    
+    return await response.json();
+  },
+  
+  async get(params) {
+    if (CONFIG.DEMO_MODE) {
+      console.log('DEMO GET:', params);
+      return {};
+    }
+    const query = new URLSearchParams(params).toString();
+    const response = await fetch(`${CONFIG.API_URL}?${query}`);
+    return await response.json();
+  }
+};
