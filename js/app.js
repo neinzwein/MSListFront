@@ -5,16 +5,16 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.nav__btn').forEach(b => b.classList.remove('nav__btn--active'));
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('tab--active'));
-      
+
       btn.classList.add('nav__btn--active');
       document.getElementById('tab-' + btn.dataset.tab).classList.add('tab--active');
     });
   });
-  
+
   // Инициализация модулей
   Catalog.init();
   Cart.init();
-  
+
   // Обработка текстового режима
   document.getElementById('parse-text').addEventListener('click', async () => {
     const text = document.getElementById('raw-text').value.trim();
@@ -22,20 +22,19 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast('Вставьте текст заявки', 'error');
       return;
     }
-    
+
     const btn = document.getElementById('parse-text');
     btn.disabled = true;
     btn.textContent = 'Распознавание...';
-    
+
     try {
       const result = await API.post({
         action: 'parseText',
         token: CONFIG.API_TOKEN,
         text: text
       });
-      
+
       if (result.success) {
-        // Заполняем форму распознанными данными
         const form = document.getElementById('application-form');
         if (result.event) form.event.value = result.event;
         if (result.date_start) form.date_start.value = result.date_start;
@@ -43,14 +42,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (result.dismantle) form.dismantle.value = result.dismantle;
         if (result.place) form.place.value = result.place;
         if (result.responsible) form.responsible.value = result.responsible;
-        
-        // Заполняем корзину объектами
+
         if (result.objects && result.objects.length) {
           result.objects.forEach(o => Cart.setQty(o.id, o.qty));
           Catalog.render();
         }
-        
-        // Переключаемся на вкладку «Заявка»
+
         document.querySelector('[data-tab="form"]').click();
         showToast('Распознано! Проверьте данные', 'success');
       } else {
