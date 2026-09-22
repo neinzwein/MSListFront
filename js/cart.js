@@ -1,0 +1,120 @@
+// js/cart.js
+const Cart = {
+  items: {},
+  
+  init() {
+    this.body = document.getElementById('cart-body');
+    this.count = document.getElementById('cart-count');
+    this.submitBtn = document.getElementById('submit-application');
+    this.cartEl = document.getElementById('cart');
+    this.toggleBtn = document.getElementById('cart-toggle');
+    
+    this.toggleBtn.addEventListener('click', () => {
+      this.cartEl.classList.toggle('cart--collapsed');
+      this.toggleBtn.textContent = this.cartEl.classList.contains('cart--collapsed') ? '+' : '−';
+    });
+    
+    this.submitBtn.addEventListener('click', () => this.submit());
+    this.render();
+  },
+  
+  getQty(id) { return this.items[id] || 0; },
+  
+  setQty(id, qty) {
+    if (qty <= 0) {
+      delete this.items[id];
+    } else {
+      this.items[id] = qty;
+    }
+    this.render();
+  },
+  
+  render() {
+    const entries = Object.entries(this.items);
+    this.count.textContent = entries.length;
+    
+    if (entries.length === 0) {
+      this.body.innerHTML = '<p class="cart__empty">Объекты не выбраны</p>';
+      this.submitBtn.disabled = true;
+      return;
+    }
+    
+    this.body.innerHTML = entries.map(([id, qty]) => {
+      const obj = CATALOG_DATA.find(o => o.id === id);
+      return `
+        <div class="cart__item">
+          <span class="cart__item-name">${obj.name}</span>
+          <span class="cart__item-qty">${qty} шт.</span>
+          <button class="cart__remove" data-remove="${id}">×</button>
+        </div>
+      `;
+    }).join('');
+    
+    this.body.querySelectorAll('[data-remove]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        this.setQty(e.target.dataset.remove, 0);
+        Catalog.render();
+      });
+    });
+    
+    this.submitBtn.disabled = false;
+  },
+  
+  getData() {
+    return Object.entries(this.items).map(([id, qty]) => ({ id, qty }));
+  },
+  
+  clear() {
+    this.items = {};
+    this.render();
+  },
+  
+  async submit() {
+    // Собираем данные формы
+    const form = document.getElementById('application-form');
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData);
+    
+    // Валидация
+    if (!data.event || !data.date_start || !data.place || !data.responsible) {
+      showToast('Заполните обязательные поля', 'error');
+      return;
+    }
+    
+    const payload = {
+      action: 'submitApplication',
+      token: CONFIG.API_TOKEN,
+      event: data.event,
+      date_start: data.date_start,
+      date_end: data.date_end || data.date_start,
+      install: data.install || '',
+      dismantle: data.dismantle || '',
+      place: data.place,
+      responsible: data.responsible,
+      notes: data.notes || '',
+      objects: this.getData()
+    };
+    
+    this.submitBtn.disabled = true;
+    this.submitBtn.textContent = 'Отправка...';
+    
+    try {
+      const result = await API.post(payload);
+      if (result.success) {
+        showToast('Заявка отправлена!', 'success');
+        this.clear();
+        form.reset();
+        setTimeout(() => {
+          window.location.href = 'success.html?id=' + result.applicationId;
+        }, 1500);
+      } else {
+        showToast(result.error || 'Ошибка отправки', 'error');
+      }
+    } catch (err) {
+      showToast('Ошибка соединения: ' + err.message, 'error');
+    } finally {
+      this.submitBtn.disabled = false;
+      this.submitBtn.textContent = 'Отправить заявку';
+    }
+  }
+};
