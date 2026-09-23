@@ -282,6 +282,30 @@ body {
   gap: 6px;
   padding: 8px 12px 12px;
   background: #FCFAF8;
+  max-height: 210px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(123, 30, 43, 0.3) transparent;
+}
+
+/* Аккуратный скроллбар (Chrome/Safari/Edge) */
+.card__panels::-webkit-scrollbar {
+  width: 8px;
+}
+
+.card__panels::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 4px;
+}
+
+.card__panels::-webkit-scrollbar-thumb {
+  background: rgba(123, 30, 43, 0.25);
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+
+.card__panels::-webkit-scrollbar-thumb:hover {
+  background: rgba(123, 30, 43, 0.5);
 }
 
 .panel {
