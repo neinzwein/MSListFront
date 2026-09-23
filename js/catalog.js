@@ -13,7 +13,7 @@ const Catalog = {
 
     // Делегирование клика по фото — открыть лайтбокс
     this.grid.addEventListener('click', (e) => {
-      const img = e.target.closest('.variant__photo-img, .panel__photo img');
+      const img = e.target.closest('.variant__photo-img');
       if (img) {
         e.stopPropagation();
         openLightbox(img.dataset.photo, img.dataset.caption);
@@ -142,16 +142,8 @@ const Catalog = {
   renderPanel(obj, v) {
     const inCart = Cart.getQty(v.id);
 
-    const photoHtml = v.photo
-      ? `<img src="${v.photo}" alt="${v.label}" loading="lazy"
-              data-photo="${v.photo}"
-              data-caption="${obj.name} — ${v.label}"
-              class="variant__photo-img">`
-      : '';
-
     return `
       <div class="panel ${inCart > 0 ? 'panel--in-cart' : ''}">
-        <div class="panel__photo">${photoHtml}</div>
         <div class="panel__label">${v.label}</div>
         <div class="panel__stock">Доступно: ${v.available}</div>
         <div class="card__qty">
