@@ -197,6 +197,12 @@ body {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  cursor: zoom-in;
+  transition: transform 0.2s ease;
+}
+
+.variant__photo img:hover {
+  transform: scale(1.08);
 }
 
 .variant__info { min-width: 0; }
@@ -463,6 +469,76 @@ body {
 .toast--success { background: var(--color-success); }
 .toast--error { background: var(--color-danger); }
 
+/* ==== Lightbox (просмотр фото) ==== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 1000;
+  padding: 40px 20px;
+  cursor: zoom-out;
+  animation: lightbox-fade 0.2s ease;
+}
+
+.lightbox--visible {
+  display: flex;
+}
+
+@keyframes lightbox-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.lightbox__img {
+  max-width: 90vw;
+  max-height: 80vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #fff;
+  padding: 8px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  animation: lightbox-zoom 0.25s ease;
+}
+
+@keyframes lightbox-zoom {
+  from { transform: scale(0.9); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+.lightbox__caption {
+  margin-top: 20px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: center;
+  max-width: 700px;
+}
+
+.lightbox__close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s;
+  font-family: inherit;
+}
+
+.lightbox__close:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
 @media (max-width: 768px) {
   .form__row--2 { grid-template-columns: 1fr; }
   .cart { left: 20px; right: 20px; width: auto; }
@@ -471,4 +547,6 @@ body {
   .variant { grid-template-columns: 56px 1fr auto; gap: 8px; padding: 10px 12px; }
   .variant__photo { width: 56px; height: 56px; }
   .logo__img { height: 36px; max-height: 36px; }
+  .lightbox__img { max-width: 95vw; max-height: 70vh; padding: 4px; }
+  .lightbox__close { top: 12px; right: 12px; width: 40px; height: 40px; font-size: 24px; }
 }
