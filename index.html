@@ -23,7 +23,6 @@
   <main class="container main">
     <!-- ТАБ: Каталог -->
     <section class="tab tab--active" id="tab-catalog">
-      <!-- Форма мероприятия -->
       <form class="form form--compact" id="application-form">
         <div class="form__row">
           <label>
@@ -84,12 +83,18 @@
     <!-- ТАБ: Текстом -->
     <section class="tab" id="tab-text">
       <h2>Текст заявки</h2>
-      <p class="hint">Вставьте сюда текст заявки. Он сохранится в таблицу.</p>
-      <textarea id="raw-text" name="text" form="application-form" placeholder="Вставьте сюда текст заявки..."></textarea>
+      <p class="hint">Вставьте текст заявки. ИИ распознает поля и объекты, вы проверите и отправите.</p>
+
+      <textarea id="raw-text" placeholder="Вставьте сюда текст заявки..."></textarea>
+
+      <div class="text-actions">
+        <button class="btn btn--primary" id="parse-text">Распознать через ИИ</button>
+      </div>
+
+      <div id="parse-result" class="parse-result"></div>
     </section>
   </main>
 
-  <!-- Плавающая корзина -->
   <aside class="cart" id="cart">
     <div class="cart__header">
       <h3>Заявка</h3>
