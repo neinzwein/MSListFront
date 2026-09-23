@@ -11,7 +11,6 @@ const Catalog = {
     this.search.addEventListener('input', () => this.render());
     this.groupSelect.addEventListener('change', () => this.render());
 
-    // Делегирование клика по фото — открыть лайтбокс
     this.grid.addEventListener('click', (e) => {
       const img = e.target.closest('.variant__photo-img');
       if (img) {
@@ -35,14 +34,11 @@ const Catalog = {
     const group = this.groupSelect.value;
 
     const filtered = CATALOG_DATA
-      // Убираем варианты с available: 0
       .map(obj => ({
         ...obj,
         variants: obj.variants.filter(v => v.available > 0)
       }))
-      // Убираем карточки без доступных вариантов
       .filter(obj => obj.variants.length > 0)
-      // Фильтр по группе и поиску
       .filter(obj => {
         if (group && obj.group !== group) return false;
         if (query) {
@@ -63,7 +59,6 @@ const Catalog = {
   },
 
   renderCard(obj) {
-    // Специальный рендер для карточки стоек: стойка — строкой, панели — сеткой
     if (obj.id === 'info_stands') {
       return this.renderStandCard(obj);
     }
