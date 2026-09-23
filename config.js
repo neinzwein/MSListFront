@@ -1,11 +1,8 @@
 // config.js
 const CONFIG = {
-  // URL вашего Apps Script Web App (получите после деплоя)
-  API_URL: 'https://script.google.com/macros/s/XXXXX/exec',
-  
-  // Токен для защиты от левых запросов
-  API_TOKEN: 'ваш-секретный-токен',
-  
-  // Демо-режим: пока нет API — работаем на локальных данных
-  DEMO_MODE: true
+  // URL из Apps Script (Deploy → Web app)
+  API_URL: 'https://script.google.com/macros/s/ID/exec',
+
+  // Демо-режим выключен — всё идёт в таблицу
+  DEMO_MODE: false
 };
