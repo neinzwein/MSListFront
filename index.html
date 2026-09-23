@@ -15,7 +15,6 @@
       </div>
       <nav class="nav">
         <button class="nav__btn nav__btn--active" data-tab="catalog">Каталог</button>
-        <button class="nav__btn" data-tab="form">Заявка</button>
         <button class="nav__btn" data-tab="text">Текстом</button>
       </nav>
     </div>
@@ -39,21 +38,23 @@
       <div class="catalog" id="catalog-grid"></div>
     </section>
 
-    <!-- ТАБ: Форма -->
-    <section class="tab" id="tab-form">
+    <!-- ТАБ: Текстом (поля мероприятия + свободный текст) -->
+    <section class="tab" id="tab-text">
       <h2>Данные мероприятия</h2>
+      <p class="hint">Заполните, что известно. Все поля необязательные.</p>
+
       <form class="form" id="application-form">
         <div class="form__row">
           <label>
-            <span>Название мероприятия *</span>
-            <input type="text" name="event" required placeholder="Например: Велогонка «Вечернее садовое кольцо»">
+            <span>Название мероприятия</span>
+            <input type="text" name="event" placeholder="Например: Велогонка «Вечернее садовое кольцо»">
           </label>
         </div>
 
         <div class="form__row form__row--2">
           <label>
-            <span>Дата начала *</span>
-            <input type="date" name="date_start" required>
+            <span>Дата начала</span>
+            <input type="date" name="date_start">
           </label>
           <label>
             <span>Дата конца</span>
@@ -74,15 +75,15 @@
 
         <div class="form__row">
           <label>
-            <span>Место *</span>
-            <input type="text" name="place" required placeholder="город Москва, улица ...">
+            <span>Место</span>
+            <input type="text" name="place" placeholder="город Москва, улица ...">
           </label>
         </div>
 
         <div class="form__row">
           <label>
-            <span>Ответственный *</span>
-            <input type="text" name="responsible" required placeholder="Имя, телефон">
+            <span>Ответственный</span>
+            <input type="text" name="responsible" placeholder="Имя, телефон">
           </label>
         </div>
 
@@ -92,15 +93,12 @@
             <textarea name="notes" rows="3" placeholder="Схема заезда, пароль, особенности монтажа..."></textarea>
           </label>
         </div>
-      </form>
-    </section>
 
-    <!-- ТАБ: Текстом -->
-    <section class="tab" id="tab-text">
-      <h2>Вставьте текст заявки</h2>
-      <p class="hint">Напишите текстом данные по мероприятию, даты и объекты.</p>
-      <textarea id="raw-text" rows="15" placeholder="Вставьте сюда текст заявки..."></textarea>
-      <div id="parse-result" class="parse-result"></div>
+        <div class="form__row">
+          <span style="font-size: 13px; font-weight: 500; color: var(--color-muted); margin-bottom: 6px;">Текст заявки</span>
+          <textarea id="raw-text" name="text" placeholder="Вставьте сюда перечень и количество арт-объектов заявки, если есть..."></textarea>
+        </div>
+      </form>
     </section>
   </main>
 
@@ -114,7 +112,7 @@
       <p class="cart__empty">Объекты не выбраны</p>
     </div>
     <div class="cart__footer">
-      <button class="btn btn--primary" id="submit-application" disabled>Отправить заявку</button>
+      <button class="btn btn--primary" id="submit-application">Отправить заявку</button>
     </div>
   </aside>
 
