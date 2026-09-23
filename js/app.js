@@ -13,6 +13,25 @@ document.addEventListener('DOMContentLoaded', () => {
   Catalog.init();
   Cart.init();
 
+  // ==== Авто-подстановка даты конца ====
+  const startEl = document.getElementById('date-start');
+  const endEl = document.getElementById('date-end');
+  let endTouched = false;
+
+  if (endEl) {
+    endEl.addEventListener('change', () => {
+      endTouched = !!endEl.value;
+    });
+  }
+  if (startEl && endEl) {
+    startEl.addEventListener('change', () => {
+      if (!endTouched || !endEl.value) {
+        endEl.value = startEl.value;
+      }
+    });
+  }
+
+  // ==== Лайтбокс ====
   const lightbox = document.getElementById('lightbox');
   const lightboxClose = document.getElementById('lightbox-close');
 
