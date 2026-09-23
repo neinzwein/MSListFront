@@ -26,7 +26,6 @@ const Cart = {
     const info = findVariant(id);
     if (!info) return;
 
-    // Если у объекта режим 'single' и ставим >0 — сбрасываем другие варианты
     if (info.obj.mode === 'single' && qty > 0) {
       info.obj.variants.forEach(v => {
         if (v.id !== id) delete this.items[v.id];
@@ -75,7 +74,16 @@ const Cart = {
   },
 
   getData() {
-    return Object.entries(this.items).map(([id, qty]) => ({ id, qty }));
+    return Object.entries(this.items).map(([id, qty]) => {
+      const info = findVariant(id);
+      let label = id;
+      if (info) {
+        label = info.obj.variants.length > 1
+          ? `${info.obj.name} — ${info.variant.label}`
+          : info.obj.name;
+      }
+      return { id, qty, label };
+    });
   },
 
   clear() {
@@ -88,7 +96,6 @@ const Cart = {
     const formData = new FormData(form);
     const data = Object.fromEntries(formData);
 
-    // Мягкая проверка: если совсем ничего нет — предупреждение
     const objects = this.getData();
     const hasAnyField = data.event || data.date_start || data.place ||
                         data.responsible || data.notes || data.text;
@@ -99,7 +106,6 @@ const Cart = {
 
     const payload = {
       action: 'submitApplication',
-      token: CONFIG.API_TOKEN,
       event: data.event || '',
       date_start: data.date_start || '',
       date_end: data.date_end || '',
