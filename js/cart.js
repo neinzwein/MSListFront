@@ -78,13 +78,15 @@ const Cart = {
       const info = findVariant(id);
       let label = id;
       let sheetName = id;
+      let groupNum = null;
       if (info) {
         label = info.obj.variants.length > 1
           ? `${info.obj.name} — ${info.variant.label}`
           : info.obj.name;
         sheetName = info.variant.sheetName || label;
+        groupNum = info.variant.groupNum || null;
       }
-      return { id, qty, label, sheetName };
+      return { id, qty, label, sheetName, groupNum };
     });
   },
 
@@ -144,5 +146,31 @@ const Cart = {
       this.submitBtn.disabled = false;
       this.submitBtn.textContent = 'Отправить заявку';
     }
+  },
+
+  // ============ Заполнение из распознанного ИИ ============
+  applyParsed(parsed) {
+    if (!parsed) return;
+
+    const form = document.getElementById('application-form');
+    if (parsed.event) form.event.value = parsed.event;
+    if (parsed.date_start) form.date_start.value = parsed.date_start;
+    if (parsed.date_end) form.date_end.value = parsed.date_end;
+    if (parsed.place) form.place.value = parsed.place;
+    if (parsed.responsible) form.responsible.value = parsed.responsible;
+    if (parsed.install) form.install.value = parsed.install;
+    if (parsed.dismantle) form.dismantle.value = parsed.dismantle;
+
+    this.items = {};
+    (parsed.objects || []).forEach(o => {
+      if (o && o.id) {
+        const info = findVariant(o.id);
+        if (info) {
+          this.items[o.id] = Number(o.qty) || 1;
+        }
+      }
+    });
+    this.render();
+    Catalog.render();
   }
 };
