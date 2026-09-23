@@ -48,7 +48,6 @@ const Cart = {
 
     if (entries.length === 0) {
       this.body.innerHTML = '<p class="cart__empty">Объекты не выбраны</p>';
-      this.submitBtn.disabled = true;
       return;
     }
 
@@ -73,8 +72,6 @@ const Cart = {
         Catalog.render();
       });
     });
-
-    this.submitBtn.disabled = false;
   },
 
   getData() {
@@ -91,23 +88,28 @@ const Cart = {
     const formData = new FormData(form);
     const data = Object.fromEntries(formData);
 
-    if (!data.event || !data.date_start || !data.place || !data.responsible) {
-      showToast('Заполните обязательные поля', 'error');
+    // Мягкая проверка: если совсем ничего нет — предупреждение
+    const objects = this.getData();
+    const hasAnyField = data.event || data.date_start || data.place ||
+                        data.responsible || data.notes || data.text;
+    if (objects.length === 0 && !hasAnyField) {
+      showToast('Заполните хотя бы одно поле или выберите объекты', 'error');
       return;
     }
 
     const payload = {
       action: 'submitApplication',
       token: CONFIG.API_TOKEN,
-      event: data.event,
-      date_start: data.date_start,
-      date_end: data.date_end || data.date_start,
+      event: data.event || '',
+      date_start: data.date_start || '',
+      date_end: data.date_end || '',
       install: data.install || '',
       dismantle: data.dismantle || '',
-      place: data.place,
-      responsible: data.responsible,
+      place: data.place || '',
+      responsible: data.responsible || '',
       notes: data.notes || '',
-      objects: this.getData()
+      text: data.text || '',
+      objects: objects
     };
 
     this.submitBtn.disabled = true;
