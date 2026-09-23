@@ -215,8 +215,8 @@ const CATALOG_DATA = [
     name: 'Флаги виндеры',
     group: 'Флаги',
     variants: [
-      { id: 'obj_23a', label: 'Красные', available: 43, photo: 'assets/objects/obj_23a.png' },
-      { id: 'obj_23b', label: 'Белые',   available: 43, photo: 'assets/objects/obj_23b.png' }
+      { id: 'obj_23a', label: 'Красные', available: 40, photo: 'assets/objects/obj_23a.png' },
+      { id: 'obj_23b', label: 'Белые',   available: 40, photo: 'assets/objects/obj_23b.png' }
     ]
   },
   {
@@ -235,8 +235,8 @@ const CATALOG_DATA = [
     name: 'Чехлы на фанбарьеры',
     group: 'Фанбарьеры',
     variants: [
-      { id: 'obj_24a', label: 'Красные', available: 45, photo: 'assets/objects/obj_24a.png' },
-      { id: 'obj_24b', label: 'Белые',   available: 45, photo: 'assets/objects/obj_24b.png' }
+      { id: 'obj_24a', label: 'Красные', available: 40, photo: 'assets/objects/obj_24a.png' },
+      { id: 'obj_24b', label: 'Белые',   available: 40, photo: 'assets/objects/obj_24b.png' }
     ]
   },
 
