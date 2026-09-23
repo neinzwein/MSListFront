@@ -1,6 +1,6 @@
 // js/data.js
 // mode: 'single' — выбрать можно только один вариант (например, арка 7500 ИЛИ 5000)
-// режим по умолчанию 'multi' — можно задать количество для каждого варианта независимо (флаги: и красные, и белые)
+// режим по умолчанию 'multi' — можно задать количество для каждого варианта независимо
 
 const CATALOG_DATA = [
   // ========== АРКИ ==========
@@ -191,21 +191,21 @@ const CATALOG_DATA = [
       { id: 'obj_26', label: 'Стойка', available: 6, photo: 'assets/objects/obj_26.png' },
 
       // Большие панели (740×1935)
-      { id: 'panel_ms_vertical',     label: 'МОСКОВСКИЙ СПОРТ (740×1935)',     available: 3, photo: 'assets/objects/panel_ms_vertical.png' },
-      { id: 'panel_welcome_vertical',label: 'ДОБРО ПОЖАЛОВАТЬ (740×1935)',    available: 3, photo: 'assets/objects/panel_welcome_vertical.png' },
-      { id: 'panel_pattern_ms',      label: 'Узор с логотипом (740×1935)',    available: 3, photo: 'assets/objects/panel_pattern_ms.png' },
+      { id: 'panel_ms_vertical',      label: 'МОСКОВСКИЙ СПОРТ (740×1935)',  available: 3, photo: 'assets/objects/panel_ms_vertical.png' },
+      { id: 'panel_welcome_vertical', label: 'ДОБРО ПОЖАЛОВАТЬ (740×1935)', available: 3, photo: 'assets/objects/panel_welcome_vertical.png' },
+      { id: 'panel_pattern_ms',       label: 'Узор с логотипом (740×1935)', available: 3, photo: 'assets/objects/panel_pattern_ms.png' },
 
       // Малые панели (740×645)
-      { id: 'panel_vip',             label: 'VIP (740×645)',                  available: 3, photo: 'assets/objects/panel_vip.png' },
-      { id: 'panel_arrows',          label: 'Стрелки (740×645)',              available: 3, photo: 'assets/objects/panel_arrows.png' },
-      { id: 'panel_ms_fire',         label: 'Логотип с огнём (740×645)',      available: 3, photo: 'assets/objects/panel_ms_fire.png' },
-      { id: 'panel_ms_fire_h',       label: 'Логотип с текстом (740×645)',    available: 3, photo: 'assets/objects/panel_ms_fire_h.png' },
-      { id: 'panel_entrance',        label: 'ВХОД (740×645)',                 available: 3, photo: 'assets/objects/panel_entrance.png' },
-      { id: 'panel_exit',            label: 'ВЫХОД (740×645)',                available: 3, photo: 'assets/objects/panel_exit.png' },
-      { id: 'panel_first_aid',       label: 'Аптечка (740×645)',              available: 3, photo: 'assets/objects/panel_first_aid.png' },
-      { id: 'panel_wc',              label: 'Туалет (740×645)',               available: 3, photo: 'assets/objects/panel_wc.png' },
-      { id: 'panel_registration',    label: 'РЕГИСТРАЦИЯ (740×645)',          available: 3, photo: 'assets/objects/panel_registration.png' },
-      { id: 'panel_parking',         label: 'Парковка (740×645)',             available: 3, photo: 'assets/objects/panel_parking.png' }
+      { id: 'panel_vip',          label: 'VIP (740×645)',               available: 3, photo: 'assets/objects/panel_vip.png' },
+      { id: 'panel_arrows',       label: 'Стрелки (740×645)',           available: 3, photo: 'assets/objects/panel_arrows.png' },
+      { id: 'panel_ms_fire',      label: 'Логотип с огнём (740×645)',   available: 3, photo: 'assets/objects/panel_ms_fire.png' },
+      { id: 'panel_ms_fire_h',    label: 'Логотип с текстом (740×645)', available: 3, photo: 'assets/objects/panel_ms_fire_h.png' },
+      { id: 'panel_entrance',     label: 'ВХОД (740×645)',              available: 3, photo: 'assets/objects/panel_entrance.png' },
+      { id: 'panel_exit',         label: 'ВЫХОД (740×645)',             available: 3, photo: 'assets/objects/panel_exit.png' },
+      { id: 'panel_first_aid',    label: 'Аптечка (740×645)',           available: 3, photo: 'assets/objects/panel_first_aid.png' },
+      { id: 'panel_wc',           label: 'Туалет (740×645)',            available: 3, photo: 'assets/objects/panel_wc.png' },
+      { id: 'panel_registration', label: 'РЕГИСТРАЦИЯ (740×645)',       available: 3, photo: 'assets/objects/panel_registration.png' },
+      { id: 'panel_parking',      label: 'Парковка (740×645)',          available: 3, photo: 'assets/objects/panel_parking.png' }
     ]
   },
 
@@ -215,8 +215,8 @@ const CATALOG_DATA = [
     name: 'Флаги виндеры',
     group: 'Флаги',
     variants: [
-      { id: 'obj_23a', label: 'Красные', available: 40, photo: 'assets/objects/obj_23a.png' },
-      { id: 'obj_23b', label: 'Белые',   available: 40, photo: 'assets/objects/obj_23b.png' }
+      { id: 'obj_23a', label: 'Красные', available: 43, photo: 'assets/objects/obj_23a.png' },
+      { id: 'obj_23b', label: 'Белые',   available: 43, photo: 'assets/objects/obj_23b.png' }
     ]
   },
   {
@@ -235,8 +235,8 @@ const CATALOG_DATA = [
     name: 'Чехлы на фанбарьеры',
     group: 'Фанбарьеры',
     variants: [
-      { id: 'obj_24a', label: 'Красные', available: 40, photo: 'assets/objects/obj_24a.png' },
-      { id: 'obj_24b', label: 'Белые',   available: 40, photo: 'assets/objects/obj_24b.png' }
+      { id: 'obj_24a', label: 'Красные', available: 45, photo: 'assets/objects/obj_24a.png' },
+      { id: 'obj_24b', label: 'Белые',   available: 45, photo: 'assets/objects/obj_24b.png' }
     ]
   },
 
@@ -266,7 +266,7 @@ const GROUPS = [
   'Мебель'
 ];
 
-// Найти вариант по его ID (obj_01, obj_23a, panel_vip...)
+// Найти вариант по его ID
 function findVariant(variantId) {
   for (const obj of CATALOG_DATA) {
     const v = obj.variants.find(x => x.id === variantId);
