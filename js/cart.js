@@ -90,6 +90,20 @@ const Cart = {
     });
   },
 
+  // Справочник для передачи в ИИ (если объектов нет — пусть парсит текст)
+  getCatalogForAI() {
+    return CATALOG_DATA.map(obj => ({
+      name: obj.name,
+      group: obj.group,
+      variants: obj.variants.map(v => ({
+        id: v.id,
+        label: v.label,
+        sheetName: v.sheetName,
+        groupNum: v.groupNum
+      }))
+    }));
+  },
+
   clear() {
     this.items = {};
     this.render();
@@ -107,7 +121,7 @@ const Cart = {
     const hasAnyField = data.event || data.date_start || data.place ||
                         data.responsible || textValue;
     if (objects.length === 0 && !hasAnyField) {
-      showToast('Заполните хотя бы одно поле или выберите объекты', 'error');
+      showToast('Заполните форму, выберите объекты или вставьте текст', 'error');
       return;
     }
 
@@ -121,11 +135,14 @@ const Cart = {
       place: data.place || '',
       responsible: data.responsible || '',
       text: textValue,
-      objects: objects
+      objects: objects,
+      catalog: this.getCatalogForAI()
     };
 
     this.submitBtn.disabled = true;
-    this.submitBtn.textContent = 'Отправка...';
+    this.submitBtn.textContent = textValue && objects.length === 0
+      ? 'Распознаём текст...'
+      : 'Отправка...';
 
     try {
       const result = await API.post(payload);
@@ -146,31 +163,5 @@ const Cart = {
       this.submitBtn.disabled = false;
       this.submitBtn.textContent = 'Отправить заявку';
     }
-  },
-
-  // ============ Заполнение из распознанного ИИ ============
-  applyParsed(parsed) {
-    if (!parsed) return;
-
-    const form = document.getElementById('application-form');
-    if (parsed.event) form.event.value = parsed.event;
-    if (parsed.date_start) form.date_start.value = parsed.date_start;
-    if (parsed.date_end) form.date_end.value = parsed.date_end;
-    if (parsed.place) form.place.value = parsed.place;
-    if (parsed.responsible) form.responsible.value = parsed.responsible;
-    if (parsed.install) form.install.value = parsed.install;
-    if (parsed.dismantle) form.dismantle.value = parsed.dismantle;
-
-    this.items = {};
-    (parsed.objects || []).forEach(o => {
-      if (o && o.id) {
-        const info = findVariant(o.id);
-        if (info) {
-          this.items[o.id] = Number(o.qty) || 1;
-        }
-      }
-    });
-    this.render();
-    Catalog.render();
   }
 };
