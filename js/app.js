@@ -16,17 +16,26 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==== Авто-подстановка даты конца ====
   const startEl = document.getElementById('date-start');
   const endEl = document.getElementById('date-end');
-  let endTouched = false;
 
-  if (endEl) {
-    endEl.addEventListener('change', () => {
-      endTouched = !!endEl.value;
-    });
-  }
   if (startEl && endEl) {
-    startEl.addEventListener('change', () => {
-      if (!endTouched || !endEl.value) {
+    let manualEnd = false; // пользователь вручную менял дату конца
+
+    const syncEnd = () => {
+      if (!manualEnd) {
         endEl.value = startEl.value;
+      }
+    };
+
+    // Срабатывает и при выборе из календаря, и при ручном вводе
+    startEl.addEventListener('input', syncEnd);
+    startEl.addEventListener('change', syncEnd);
+
+    // Если пользователь сам меняет дату конца — больше её не трогаем
+    endEl.addEventListener('input', (e) => {
+      // e.isTrusted === true, если событие от реального пользователя,
+      // а не от нашего скрипта
+      if (e.isTrusted) {
+        manualEnd = !!endEl.value;
       }
     });
   }
