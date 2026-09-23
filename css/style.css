@@ -524,3 +524,13 @@ body {
   .lightbox__close { top: 12px; right: 12px; width: 40px; height: 40px; font-size: 24px; }
   .card__panels { grid-template-columns: repeat(2, 1fr); gap: 5px; max-height: 200px; }
 }
+/* Компактная форма на вкладке каталога */
+.form--compact {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+  margin-bottom: 24px;
+  max-width: none;
+  gap: 14px;
+}
