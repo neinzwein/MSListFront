@@ -20,7 +20,6 @@ const CATALOG_DATA = [
     id: 'hashtag_ms',
     name: 'Объемная надпись #МОСКОВСКИЙ СПОРТ на подиуме',
     group: 'Объемные надписи',
-    mode: 'single',
     variants: [
       { id: 'obj_03', label: 'Красные буквы', available: 1, photo: 'assets/objects/obj_03.png' },
       { id: 'obj_04', label: 'Белые буквы',   available: 1, photo: 'assets/objects/obj_04.png' }
