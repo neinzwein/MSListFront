@@ -1,6 +1,5 @@
 // js/app.js
 document.addEventListener('DOMContentLoaded', () => {
-  // Роутинг по табам
   document.querySelectorAll('.nav__btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.nav__btn').forEach(b => b.classList.remove('nav__btn--active'));
@@ -11,11 +10,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Инициализация модулей
   Catalog.init();
   Cart.init();
 
-  // ==== Лайтбокс ====
   const lightbox = document.getElementById('lightbox');
   const lightboxClose = document.getElementById('lightbox-close');
 
@@ -33,7 +30,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// ==== Уведомления ====
 function showToast(message, type = '') {
   const toast = document.getElementById('toast');
   toast.textContent = message;
@@ -44,7 +40,6 @@ function showToast(message, type = '') {
   }, 3000);
 }
 
-// ==== Просмотр фото ====
 function openLightbox(src, caption) {
   const box = document.getElementById('lightbox');
   const img = document.getElementById('lightbox-img');
