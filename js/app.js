@@ -60,8 +60,29 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.textContent = 'Распознать через ИИ';
     }
   });
+
+  // ==== Лайтбокс ====
+  const lightbox = document.getElementById('lightbox');
+  const lightboxClose = document.getElementById('lightbox-close');
+
+  // Клик по фону — закрыть
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  // Клик по крестику — закрыть
+  lightboxClose.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeLightbox();
+  });
+
+  // Esc — закрыть
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeLightbox();
+  });
 });
 
+// ==== Уведомления ====
 function showToast(message, type = '') {
   const toast = document.getElementById('toast');
   toast.textContent = message;
@@ -70,4 +91,22 @@ function showToast(message, type = '') {
   toast._timer = setTimeout(() => {
     toast.className = 'toast';
   }, 3000);
+}
+
+// ==== Просмотр фото ====
+function openLightbox(src, caption) {
+  const box = document.getElementById('lightbox');
+  const img = document.getElementById('lightbox-img');
+  const cap = document.getElementById('lightbox-caption');
+
+  img.src = src;
+  cap.textContent = caption || '';
+  box.classList.add('lightbox--visible');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  const box = document.getElementById('lightbox');
+  box.classList.remove('lightbox--visible');
+  document.body.style.overflow = '';
 }
