@@ -10,6 +10,15 @@ const Catalog = {
 
     this.search.addEventListener('input', () => this.render());
     this.groupSelect.addEventListener('change', () => this.render());
+
+    // Делегирование клика по фото — открыть лайтбокс
+    this.grid.addEventListener('click', (e) => {
+      const img = e.target.closest('.variant__photo-img');
+      if (img) {
+        e.stopPropagation();
+        openLightbox(img.dataset.photo, img.dataset.caption);
+      }
+    });
   },
 
   renderGroups() {
@@ -68,7 +77,10 @@ const Catalog = {
       : v.available <= 2 ? 'variant__stock--low' : '';
 
     const photoHtml = v.photo
-      ? `<img src="${v.photo}" alt="${obj.name} ${v.label}" loading="lazy">`
+      ? `<img src="${v.photo}" alt="${obj.name} ${v.label}" loading="lazy"
+              data-photo="${v.photo}"
+              data-caption="${obj.name} — ${v.label}"
+              class="variant__photo-img">`
       : '';
 
     const labelHtml = showLabel
