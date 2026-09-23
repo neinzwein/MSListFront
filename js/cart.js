@@ -77,12 +77,14 @@ const Cart = {
     return Object.entries(this.items).map(([id, qty]) => {
       const info = findVariant(id);
       let label = id;
+      let sheetName = id;
       if (info) {
         label = info.obj.variants.length > 1
           ? `${info.obj.name} — ${info.variant.label}`
           : info.obj.name;
+        sheetName = info.variant.sheetName || label;
       }
-      return { id, qty, label };
+      return { id, qty, label, sheetName };
     });
   },
 
@@ -96,9 +98,12 @@ const Cart = {
     const formData = new FormData(form);
     const data = Object.fromEntries(formData);
 
+    const textEl = document.getElementById('raw-text');
+    const textValue = textEl ? textEl.value.trim() : '';
+
     const objects = this.getData();
     const hasAnyField = data.event || data.date_start || data.place ||
-                        data.responsible || data.notes || data.text;
+                        data.responsible || textValue;
     if (objects.length === 0 && !hasAnyField) {
       showToast('Заполните хотя бы одно поле или выберите объекты', 'error');
       return;
@@ -113,8 +118,7 @@ const Cart = {
       dismantle: data.dismantle || '',
       place: data.place || '',
       responsible: data.responsible || '',
-      notes: data.notes || '',
-      text: data.text || '',
+      text: textValue,
       objects: objects
     };
 
@@ -127,6 +131,7 @@ const Cart = {
         showToast('Заявка отправлена!', 'success');
         this.clear();
         form.reset();
+        if (textEl) textEl.value = '';
         setTimeout(() => {
           window.location.href = 'success.html?id=' + result.applicationId;
         }, 1500);
