@@ -220,7 +220,6 @@ body {
 }
 
 .variant__stock--low { color: var(--color-warning); }
-.variant__stock--empty { color: var(--color-danger); }
 
 /* ==== Quantity control ==== */
 .card__qty {
@@ -263,6 +262,108 @@ body {
 .card__qty input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
+}
+
+/* ==== Сетка панелей (для карточки стоек) ==== */
+.card__panels-title {
+  padding: 10px 16px 4px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-muted);
+  border-top: 1px solid var(--color-border);
+  background: #FCFAF8;
+}
+
+.card__panels {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  padding: 8px 12px 12px;
+  background: #FCFAF8;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #fff;
+  transition: all 0.15s;
+}
+
+.panel:hover {
+  border-color: var(--color-primary);
+  box-shadow: 0 2px 6px rgba(123, 30, 43, 0.08);
+}
+
+.panel--in-cart {
+  border-color: var(--color-primary);
+  background: rgba(123, 30, 43, 0.05);
+}
+
+.panel__photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 5px;
+  background: #F5F0EC;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.panel__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: zoom-in;
+  transition: transform 0.2s ease;
+}
+
+.panel__photo img:hover {
+  transform: scale(1.08);
+}
+
+.panel__label {
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--color-text);
+  margin-bottom: 2px;
+  min-height: 20px;
+  word-break: break-word;
+}
+
+.panel__stock {
+  font-size: 9px;
+  color: var(--color-muted);
+  margin-bottom: 4px;
+}
+
+.panel .card__qty {
+  width: 100%;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+}
+
+.panel .card__qty button {
+  width: 18px;
+  height: 20px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.panel .card__qty input {
+  width: 100%;
+  min-width: 0;
+  height: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 0;
 }
 
 /* ==== Form ==== */
@@ -549,4 +650,6 @@ body {
   .logo__img { height: 36px; max-height: 36px; }
   .lightbox__img { max-width: 95vw; max-height: 70vh; padding: 4px; }
   .lightbox__close { top: 12px; right: 12px; width: 40px; height: 40px; font-size: 24px; }
+  .card__panels { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .panel__label { font-size: 9px; }
 }
