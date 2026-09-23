@@ -190,23 +190,22 @@ const CATALOG_DATA = [
       // Сама стойка
       { id: 'obj_26', label: 'Стойка', available: 6, photo: 'assets/objects/obj_26.png' },
 
-      // Малые панели (740×645) — на треть стороны
-      { id: 'panel_vip',        label: 'VIP (740×645)',              available: 3, photo: 'assets/objects/panel_vip.png' },
-      { id: 'panel_entrance',   label: 'ВХОД (740×645)',             available: 3, photo: 'assets/objects/panel_entrance.png' },
-      { id: 'panel_arrows_sm',  label: 'Стрелки (740×645)',          available: 3, photo: 'assets/objects/panel_arrows_sm.png' },
-      { id: 'panel_parking',    label: 'Парковка Р (740×645)',       available: 3, photo: 'assets/objects/panel_parking.png' },
-      { id: 'panel_parking_in', label: 'Въезд на парковку (740×645)', available: 3, photo: 'assets/objects/panel_parking_in.png' },
-      { id: 'panel_ms_sm',      label: 'МОСКОВСКИЙ СПОРТ (740×645)', available: 3, photo: 'assets/objects/panel_ms_sm.png' },
-      { id: 'panel_welcome_sm', label: 'Добро пожаловать (740×645)', available: 3, photo: 'assets/objects/panel_welcome_sm.png' },
-      { id: 'panel_logo_white', label: 'Белый логотип (740×645)',    available: 3, photo: 'assets/objects/panel_logo_white.png' },
-      { id: 'panel_exit',       label: 'ВЫХОД (740×645)',            available: 3, photo: 'assets/objects/panel_exit.png' },
+      // Большие панели (740×1935)
+      { id: 'panel_ms_vertical',     label: 'МОСКОВСКИЙ СПОРТ (740×1935)',     available: 3, photo: 'assets/objects/panel_ms_vertical.png' },
+      { id: 'panel_welcome_vertical',label: 'ДОБРО ПОЖАЛОВАТЬ (740×1935)',    available: 3, photo: 'assets/objects/panel_welcome_vertical.png' },
+      { id: 'panel_pattern_ms',      label: 'Узор с логотипом (740×1935)',    available: 3, photo: 'assets/objects/panel_pattern_ms.png' },
 
-      // Большие панели (740×1935) — на всю сторону
-      { id: 'panel_reg',        label: 'РЕГИСТРАЦИЯ (740×1935)',         available: 3, photo: 'assets/objects/panel_reg.png' },
-      { id: 'panel_ms_lg',      label: 'МОСКОВСКИЙ СПОРТ (740×1935)',    available: 3, photo: 'assets/objects/panel_ms_lg.png' },
-      { id: 'panel_welcome_lg', label: 'ДОБРО ПОЖАЛОВАТЬ (740×1935)',    available: 3, photo: 'assets/objects/panel_welcome_lg.png' },
-      { id: 'panel_parking_lg', label: 'ВЪЕЗД НА ПАРКОВКУ (740×1935)',   available: 3, photo: 'assets/objects/panel_parking_lg.png' },
-      { id: 'panel_arrows_lg',  label: 'Стрелки (740×1935)',             available: 3, photo: 'assets/objects/panel_arrows_lg.png' }
+      // Малые панели (740×645)
+      { id: 'panel_vip',             label: 'VIP (740×645)',                  available: 3, photo: 'assets/objects/panel_vip.png' },
+      { id: 'panel_arrows',          label: 'Стрелки (740×645)',              available: 3, photo: 'assets/objects/panel_arrows.png' },
+      { id: 'panel_ms_fire',         label: 'Логотип с огнём (740×645)',      available: 3, photo: 'assets/objects/panel_ms_fire.png' },
+      { id: 'panel_ms_fire_h',       label: 'Логотип с текстом (740×645)',    available: 3, photo: 'assets/objects/panel_ms_fire_h.png' },
+      { id: 'panel_entrance',        label: 'ВХОД (740×645)',                 available: 3, photo: 'assets/objects/panel_entrance.png' },
+      { id: 'panel_exit',            label: 'ВЫХОД (740×645)',                available: 3, photo: 'assets/objects/panel_exit.png' },
+      { id: 'panel_first_aid',       label: 'Аптечка (740×645)',              available: 3, photo: 'assets/objects/panel_first_aid.png' },
+      { id: 'panel_wc',              label: 'Туалет (740×645)',               available: 3, photo: 'assets/objects/panel_wc.png' },
+      { id: 'panel_registration',    label: 'РЕГИСТРАЦИЯ (740×645)',          available: 3, photo: 'assets/objects/panel_registration.png' },
+      { id: 'panel_parking',         label: 'Парковка (740×645)',             available: 3, photo: 'assets/objects/panel_parking.png' }
     ]
   },
 
