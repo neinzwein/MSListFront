@@ -23,6 +23,49 @@
   <main class="container main">
     <!-- ТАБ: Каталог -->
     <section class="tab tab--active" id="tab-catalog">
+      <!-- Форма мероприятия -->
+      <form class="form form--compact" id="application-form">
+        <div class="form__row">
+          <label>
+            <span>Название мероприятия</span>
+            <input type="text" name="event" placeholder="Например: Велогонка «Вечернее садовое кольцо»">
+          </label>
+        </div>
+
+        <div class="form__row form__row--2">
+          <label>
+            <span>Дата начала</span>
+            <input type="date" name="date_start" id="date-start">
+          </label>
+          <label>
+            <span>Дата конца</span>
+            <input type="date" name="date_end" id="date-end">
+          </label>
+        </div>
+
+        <div class="form__row form__row--2">
+          <label>
+            <span>Монтаж (дата и время)</span>
+            <input type="datetime-local" name="install">
+          </label>
+          <label>
+            <span>Демонтаж (дата и время)</span>
+            <input type="datetime-local" name="dismantle">
+          </label>
+        </div>
+
+        <div class="form__row form__row--2">
+          <label>
+            <span>Место</span>
+            <input type="text" name="place" placeholder="город Москва, улица ...">
+          </label>
+          <label>
+            <span>Ответственный</span>
+            <input type="text" name="responsible" placeholder="Имя, телефон или почта">
+          </label>
+        </div>
+      </form>
+
       <div class="catalog-header">
         <h2>Выберите объекты</h2>
         <div class="catalog-header__info">
@@ -40,65 +83,9 @@
 
     <!-- ТАБ: Текстом -->
     <section class="tab" id="tab-text">
-      <h2>Данные мероприятия</h2>
-      <p class="hint">Заполните, что известно. Все поля необязательные.</p>
-
-      <form class="form" id="application-form">
-        <div class="form__row">
-          <label>
-            <span>Название мероприятия</span>
-            <input type="text" name="event" placeholder="Например: Велогонка «Вечернее садовое кольцо»">
-          </label>
-        </div>
-
-        <div class="form__row form__row--2">
-          <label>
-            <span>Дата начала</span>
-            <input type="date" name="date_start">
-          </label>
-          <label>
-            <span>Дата конца</span>
-            <input type="date" name="date_end">
-          </label>
-        </div>
-
-        <div class="form__row form__row--2">
-          <label>
-            <span>Монтаж (дата и время)</span>
-            <input type="datetime-local" name="install">
-          </label>
-          <label>
-            <span>Демонтаж (дата и время)</span>
-            <input type="datetime-local" name="dismantle">
-          </label>
-        </div>
-
-        <div class="form__row">
-          <label>
-            <span>Место</span>
-            <input type="text" name="place" placeholder="город Москва, улица ...">
-          </label>
-        </div>
-
-        <div class="form__row">
-          <label>
-            <span>Ответственный</span>
-            <input type="text" name="responsible" placeholder="Имя, телефон">
-          </label>
-        </div>
-
-        <div class="form__row">
-          <label>
-            <span>Примечания</span>
-            <textarea name="notes" rows="3" placeholder="Схема заезда, пароль, особенности монтажа..."></textarea>
-          </label>
-        </div>
-
-        <div class="form__row">
-          <span class="form__label">Текст заявки</span>
-          <textarea id="raw-text" name="text" placeholder="Вставьте сюда текст заявки, если есть..."></textarea>
-        </div>
-      </form>
+      <h2>Текст заявки</h2>
+      <p class="hint">Вставьте сюда текст заявки. Он сохранится в таблицу.</p>
+      <textarea id="raw-text" name="text" form="application-form" placeholder="Вставьте сюда текст заявки..."></textarea>
     </section>
   </main>
 
@@ -116,10 +103,8 @@
     </div>
   </aside>
 
-  <!-- Уведомления -->
   <div class="toast" id="toast"></div>
 
-  <!-- Просмотр фото -->
   <div class="lightbox" id="lightbox">
     <button class="lightbox__close" id="lightbox-close">×</button>
     <img class="lightbox__img" id="lightbox-img" src="" alt="">
