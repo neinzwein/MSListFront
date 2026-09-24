@@ -84,7 +84,7 @@ function openLightbox(src, caption, lookupKey) {
   const details = lookupKey ? all[lookupKey] : null;
 
   if (details && Object.keys(details).length) {
-    const displayKeys = ['ХАРАКТЕРИСТИКИ', 'МОНТАЖ СТОИМОСТЬ', 'ДЕМОНТАЖ СТОИМОСТЬ'];
+    const displayKeys = ['ХАРАКТЕРИСТИКИ'];
     const rows = displayKeys
       .filter(k => details[k])
       .map(k => {
