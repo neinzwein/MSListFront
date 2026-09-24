@@ -26,7 +26,6 @@ const Cart = {
     const info = findVariant(id);
     if (!info) return;
 
-    // Клампим под доступный остаток (0, если нет в наличии)
     const maxAvailable = Math.max(0, Number(info.variant.available) || 0);
     qty = Math.max(0, Math.min(qty, maxAvailable));
 
@@ -94,7 +93,6 @@ const Cart = {
     });
   },
 
-  // Справочник для передачи в ИИ. Теперь с available — чтобы ИИ не превышал остатки.
   getCatalogForAI() {
     return CATALOG_DATA.map(obj => ({
       name: obj.name,
@@ -130,9 +128,17 @@ const Cart = {
       return;
     }
 
+    // Валидация дат
+    const dateErr = validateDates(data);
+    if (dateErr) {
+      showToast(dateErr, 'error');
+      return;
+    }
+
     const payload = {
       action: 'submitApplication',
       event: data.event || '',
+      participants: data.participants || '',
       date_start: data.date_start || '',
       date_end: data.date_end || '',
       install: data.install || '',
