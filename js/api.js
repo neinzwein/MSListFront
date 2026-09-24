@@ -28,5 +28,12 @@ const API = {
     const query = new URLSearchParams(params).toString();
     const response = await fetch(`${CONFIG.API_URL}?${query}`);
     return await response.json();
+  },
+
+  async getObjectDetails() {
+    if (CONFIG.DEMO_MODE) return { success: true, data: {} };
+    const response = await fetch(CONFIG.API_URL + '?action=getObjectDetails');
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return await response.json();
   }
 };
