@@ -17,7 +17,7 @@ const CATALOG_DATA = [
   {
     id: 'hashtag_ms',
     name: 'Объемная надпись #МОСКОВСКИЙ СПОРТ на подиуме',
-    group: 'Объемные надписи',
+    group: 'Хештеги',
     variants: [
       { id: 'obj_03', label: 'Красные буквы', available: 1, photo: 'assets/objects/obj_03.png',
         sheetName: 'Объемная надпись #МОСКОВСКИЙ СПОРТ на подиуме (с красными буквами)' },
@@ -28,7 +28,7 @@ const CATALOG_DATA = [
   {
     id: 'hashtag_sport_mos_ru',
     name: 'Объемная надпись #SPORT.MOS.RU на подиуме',
-    group: 'Объемные надписи',
+    group: 'Хештеги',
     variants: [
       { id: 'obj_05', label: 'Стандарт', available: 0, photo: 'assets/objects/obj_05.png',
         sheetName: 'Объемная надпись #SPORT.MOS.RU на подиуме' }
@@ -37,7 +37,7 @@ const CATALOG_DATA = [
   {
     id: 'vsemaled',
     name: 'Объемная надпись #ВСЕНАЛЁД на подиуме',
-    group: 'Объемные надписи',
+    group: 'Хештеги',
     variants: [
       { id: 'obj_07', label: 'Стандарт', available: 1, photo: 'assets/objects/obj_07.png',
         sheetName: 'Объемная надпись #ВСЕНАЛЁД на подиуме' }
@@ -46,7 +46,7 @@ const CATALOG_DATA = [
   {
     id: 'vsemalyzhi',
     name: 'Объемная надпись #ВСЕНАЛЫЖИ на подиуме',
-    group: 'Объемные надписи',
+    group: 'Хештеги',
     variants: [
       { id: 'obj_08', label: 'Стандарт', available: 1, photo: 'assets/objects/obj_08.png',
         sheetName: 'Объемная надпись #ВСЕНАЛЫЖИ на подиуме' }
@@ -279,7 +279,6 @@ const CATALOG_DATA = [
 
 const GROUPS = [
   'Арки',
-  'Объемные надписи',
   'Брендволы и стенды',
   'Логотипы',
   'Хештеги',
