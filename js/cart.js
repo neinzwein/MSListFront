@@ -26,6 +26,10 @@ const Cart = {
     const info = findVariant(id);
     if (!info) return;
 
+    // Клампим под доступный остаток (0, если нет в наличии)
+    const maxAvailable = Math.max(0, Number(info.variant.available) || 0);
+    qty = Math.max(0, Math.min(qty, maxAvailable));
+
     if (info.obj.mode === 'single' && qty > 0) {
       info.obj.variants.forEach(v => {
         if (v.id !== id) delete this.items[v.id];
