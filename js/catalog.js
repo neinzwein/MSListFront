@@ -15,7 +15,7 @@ const Catalog = {
       const img = e.target.closest('.variant__photo-img');
       if (img) {
         e.stopPropagation();
-        openLightbox(img.dataset.photo, img.dataset.caption);
+        openLightbox(img.dataset.photo, img.dataset.caption, img.dataset.sheetName);
       }
     });
   },
@@ -33,20 +33,15 @@ const Catalog = {
     const query = this.search.value.toLowerCase().trim();
     const group = this.groupSelect.value;
 
-    const filtered = CATALOG_DATA
-      .map(obj => ({
-        ...obj,
-        variants: obj.variants.filter(v => v.available > 0)
-      }))
-      .filter(obj => obj.variants.length > 0)
-      .filter(obj => {
-        if (group && obj.group !== group) return false;
-        if (query) {
-          const hay = (obj.name + ' ' + obj.variants.map(v => v.label).join(' ')).toLowerCase();
-          if (!hay.includes(query)) return false;
-        }
-        return true;
-      });
+    // НЕ фильтруем по available — недоступные видны, но помечены.
+    const filtered = CATALOG_DATA.filter(obj => {
+      if (group && obj.group !== group) return false;
+      if (query) {
+        const hay = (obj.name + ' ' + obj.variants.map(v => v.label).join(' ')).toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
 
     this.grid.innerHTML = filtered.map(obj => this.renderCard(obj)).join('');
 
@@ -103,12 +98,13 @@ const Catalog = {
 
   renderVariant(obj, v, showLabel) {
     const inCart = Cart.getQty(v.id);
-    const stockClass = v.available <= 2 ? 'variant__stock--low' : '';
+    const isUnavailable = !v.available || v.available <= 0;
 
     const photoHtml = v.photo
       ? `<img src="${v.photo}" alt="${obj.name} ${v.label}" loading="lazy"
               data-photo="${v.photo}"
-              data-caption="${obj.name} — ${v.label}"
+              data-caption="${obj.name}${showLabel ? ' — ' + v.label : ''}"
+              data-sheet-name="${v.sheetName || ''}"
               class="variant__photo-img">`
       : '';
 
@@ -116,19 +112,22 @@ const Catalog = {
       ? `<div class="variant__label">${v.label}</div>`
       : '';
 
+    const statusHtml = isUnavailable
+      ? `<div class="variant__stock variant__stock--unavailable">Нет в наличии</div>`
+      : '';
+
     return `
-      <div class="variant ${inCart > 0 ? 'variant--in-cart' : ''}">
+      <div class="variant ${inCart > 0 ? 'variant--in-cart' : ''} ${isUnavailable ? 'variant--unavailable' : ''}">
         <div class="variant__photo">${photoHtml}</div>
         <div class="variant__info">
           ${labelHtml}
-          <div class="variant__stock ${stockClass}">
-            Доступно: ${v.available} шт.
-          </div>
+          ${statusHtml}
         </div>
         <div class="card__qty">
           <button data-action="dec" data-id="${v.id}" ${inCart === 0 ? 'disabled' : ''}>−</button>
-          <input type="number" data-id="${v.id}" value="${inCart}" min="0" max="${v.available}">
-          <button data-action="inc" data-id="${v.id}" ${inCart >= v.available ? 'disabled' : ''}>+</button>
+          <input type="number" data-id="${v.id}" value="${inCart}" min="0" max="${v.available}"
+                 ${isUnavailable ? 'disabled' : ''}>
+          <button data-action="inc" data-id="${v.id}" ${isUnavailable || inCart >= v.available ? 'disabled' : ''}>+</button>
         </div>
       </div>
     `;
@@ -136,15 +135,21 @@ const Catalog = {
 
   renderPanel(obj, v) {
     const inCart = Cart.getQty(v.id);
+    const isUnavailable = !v.available || v.available <= 0;
+
+    const statusHtml = isUnavailable
+      ? `<div class="panel__stock panel__stock--unavailable">Нет в наличии</div>`
+      : '';
 
     return `
-      <div class="panel ${inCart > 0 ? 'panel--in-cart' : ''}">
+      <div class="panel ${inCart > 0 ? 'panel--in-cart' : ''} ${isUnavailable ? 'panel--unavailable' : ''}">
         <div class="panel__label">${v.label}</div>
-        <div class="panel__stock">Доступно: ${v.available}</div>
+        ${statusHtml}
         <div class="card__qty">
           <button data-action="dec" data-id="${v.id}" ${inCart === 0 ? 'disabled' : ''}>−</button>
-          <input type="number" data-id="${v.id}" value="${inCart}" min="0" max="${v.available}">
-          <button data-action="inc" data-id="${v.id}" ${inCart >= v.available ? 'disabled' : ''}>+</button>
+          <input type="number" data-id="${v.id}" value="${inCart}" min="0" max="${v.available}"
+                 ${isUnavailable ? 'disabled' : ''}>
+          <button data-action="inc" data-id="${v.id}" ${isUnavailable || inCart >= v.available ? 'disabled' : ''}>+</button>
         </div>
       </div>
     `;
