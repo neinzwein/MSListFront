@@ -106,8 +106,10 @@ const CATALOG_DATA = [
     name: 'Логотип объемный малый',
     group: 'Логотипы',
     variants: [
-      { id: 'obj_14', label: 'Стандарт', available: 0, photo: 'assets/objects/obj_14.png',
-        sheetName: 'Логотип объемный малый' }
+      { id: 'obj_14a', label: 'Белый', available: 2, photo: 'assets/objects/obj_14.png',
+        sheetName: 'Логотип объемный малый (белый)' },
+      { id: 'obj_14b', label: 'Красный', available: 2, photo: 'assets/objects/obj_14.png',
+        sheetName: 'Логотип объемный малый (красный)' }
     ]
   },
   {
