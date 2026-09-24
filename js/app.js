@@ -1,5 +1,5 @@
 // js/app.js
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   // Роутинг по табам
   document.querySelectorAll('.nav__btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -9,6 +9,17 @@ document.addEventListener('DOMContentLoaded', () => {
       document.getElementById('tab-' + btn.dataset.tab).classList.add('tab--active');
     });
   });
+
+  // Подгружаем характеристики из листа «Наличие» (один раз)
+  window.OBJECT_DETAILS = {};
+  try {
+    const res = await API.getObjectDetails();
+    if (res && res.success && res.data) {
+      window.OBJECT_DETAILS = res.data;
+    }
+  } catch (err) {
+    console.warn('Не удалось загрузить характеристики:', err);
+  }
 
   Catalog.init();
   Cart.init();
@@ -60,12 +71,35 @@ function showToast(message, type = '') {
   }, 4000);
 }
 
-function openLightbox(src, caption) {
+function openLightbox(src, caption, lookupKey) {
   const box = document.getElementById('lightbox');
   const img = document.getElementById('lightbox-img');
   const cap = document.getElementById('lightbox-caption');
+  const detailsEl = document.getElementById('lightbox-details');
+
   img.src = src;
   cap.textContent = caption || '';
+
+  const all = window.OBJECT_DETAILS || {};
+  const details = lookupKey ? all[lookupKey] : null;
+
+  if (details && Object.keys(details).length) {
+    const displayKeys = ['ХАРАКТЕРИСТИКИ', 'МОНТАЖ СТОИМОСТЬ', 'ДЕМОНТАЖ СТОИМОСТЬ'];
+    const rows = displayKeys
+      .filter(k => details[k])
+      .map(k => {
+        const val = String(details[k]).replace(/\n/g, '<br>');
+        return `<div class="lightbox__detail">
+                  <div class="lightbox__detail-key">${k}</div>
+                  <div class="lightbox__detail-val">${val}</div>
+                </div>`;
+      })
+      .join('');
+    detailsEl.innerHTML = rows;
+  } else {
+    detailsEl.innerHTML = '';
+  }
+
   box.classList.add('lightbox--visible');
   document.body.style.overflow = 'hidden';
 }

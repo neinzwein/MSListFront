@@ -94,7 +94,7 @@ const Cart = {
     });
   },
 
-  // Справочник для передачи в ИИ (если объектов нет — пусть парсит текст)
+  // Справочник для передачи в ИИ. Теперь с available — чтобы ИИ не превышал остатки.
   getCatalogForAI() {
     return CATALOG_DATA.map(obj => ({
       name: obj.name,
@@ -103,7 +103,8 @@ const Cart = {
         id: v.id,
         label: v.label,
         sheetName: v.sheetName,
-        groupNum: v.groupNum
+        groupNum: v.groupNum,
+        available: v.available
       }))
     }));
   },
