@@ -1,39 +1,111 @@
-// js/api.js
-const API = {
-  async post(payload) {
-    if (CONFIG.DEMO_MODE) {
-      console.log('DEMO POST:', payload);
-      await new Promise(r => setTimeout(r, 800));
-      return { success: true, applicationId: 'DEMO_' + Date.now() };
-    }
-
-    const response = await fetch(CONFIG.API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload)
+// js/app.js
+document.addEventListener('DOMContentLoaded', async () => {
+  // Роутинг по табам
+  document.querySelectorAll('.nav__btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav__btn').forEach(b => b.classList.remove('nav__btn--active'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('tab--active'));
+      btn.classList.add('nav__btn--active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('tab--active');
     });
+  });
 
-    if (!response.ok) {
-      throw new Error('HTTP ' + response.status);
+  // Подгружаем характеристики из листа «Наличие» (один раз)
+  window.OBJECT_DETAILS = {};
+  try {
+    const res = await API.getObjectDetails();
+    if (res && res.success && res.data) {
+      window.OBJECT_DETAILS = res.data;
     }
-
-    return await response.json();
-  },
-
-  async get(params) {
-    if (CONFIG.DEMO_MODE) {
-      console.log('DEMO GET:', params);
-      return {};
-    }
-    const query = new URLSearchParams(params).toString();
-    const response = await fetch(`${CONFIG.API_URL}?${query}`);
-    return await response.json();
-  },
-
-  async getObjectDetails() {
-    if (CONFIG.DEMO_MODE) return { success: true, data: {} };
-    const response = await fetch(CONFIG.API_URL + '?action=getObjectDetails');
-    if (!response.ok) throw new Error('HTTP ' + response.status);
-    return await response.json();
+  } catch (err) {
+    console.warn('Не удалось загрузить характеристики:', err);
   }
-};
+
+  Catalog.init();
+  Cart.init();
+
+  // ==== Авто-подстановка даты конца ====
+  const startEl = document.getElementById('date-start');
+  const endEl = document.getElementById('date-end');
+
+  if (startEl && endEl) {
+    let manualEnd = false;
+
+    const syncEnd = () => {
+      if (!manualEnd) endEl.value = startEl.value;
+    };
+
+    startEl.addEventListener('input', syncEnd);
+    startEl.addEventListener('change', syncEnd);
+
+    endEl.addEventListener('input', (e) => {
+      if (e.isTrusted) manualEnd = !!endEl.value;
+    });
+  }
+
+  // ==== Лайтбокс ====
+  const lightbox = document.getElementById('lightbox');
+  const lightboxClose = document.getElementById('lightbox-close');
+
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  lightboxClose.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeLightbox();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeLightbox();
+  });
+});
+
+function showToast(message, type = '') {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.className = 'toast toast--visible' + (type ? ' toast--' + type : '');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => {
+    toast.className = 'toast';
+  }, 4000);
+}
+
+function openLightbox(src, caption, lookupKey) {
+  const box = document.getElementById('lightbox');
+  const img = document.getElementById('lightbox-img');
+  const cap = document.getElementById('lightbox-caption');
+  const detailsEl = document.getElementById('lightbox-details');
+
+  img.src = src;
+  cap.textContent = caption || '';
+
+  const all = window.OBJECT_DETAILS || {};
+  const details = lookupKey ? all[lookupKey] : null;
+
+  if (details && Object.keys(details).length) {
+    const displayKeys = ['ХАРАКТЕРИСТИКИ', 'МОНТАЖ СТОИМОСТЬ', 'ДЕМОНТАЖ СТОИМОСТЬ'];
+    const rows = displayKeys
+      .filter(k => details[k])
+      .map(k => {
+        const valHtml = String(details[k]).replace(/\n/g, '<br>');
+        return `<div class="lightbox__detail">
+                  <span class="lightbox__detail-key">${k}:</span>
+                  <span class="lightbox__detail-val">${valHtml}</span>
+                </div>`;
+      })
+      .join('');
+    detailsEl.innerHTML = rows;
+  } else {
+    detailsEl.innerHTML = '';
+  }
+
+  box.classList.add('lightbox--visible');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  const box = document.getElementById('lightbox');
+  box.classList.remove('lightbox--visible');
+  document.body.style.overflow = '';
+}
