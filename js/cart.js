@@ -178,9 +178,10 @@ const Cart = {
         if (isEditing) {
           if (typeof window.clearEditingMode === 'function') window.clearEditingMode();
         }
+        const editParam = isEditing ? '&updated=1' : '';
         setTimeout(() => {
           window.location.href = 'success.html?id=' + result.applicationId +
-            (result.row ? '&row=' + result.row : '');
+            (result.row ? '&row=' + result.row : '') + editParam;
         }, 1500);
       } else {
         showToast(result.error || 'Ошибка отправки', 'error');
