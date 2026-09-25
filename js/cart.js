@@ -128,10 +128,12 @@ const Cart = {
       return;
     }
 
-    // Валидация дат
+    // Валидация дат — функция validateDates определена в js/app.js
     const dateErr = validateDates(data);
     if (dateErr) {
       showToast(dateErr, 'error');
+      // Подсветить конфликтующие поля
+      if (typeof validateAllDates === 'function') validateAllDates();
       return;
     }
 
