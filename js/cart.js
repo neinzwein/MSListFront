@@ -56,12 +56,13 @@ const Cart = {
     this.body.innerHTML = entries.map(([id, qty]) => {
       const info = findVariant(id);
       if (!info) return '';
-      const label = info.obj.variants.length > 1
+      // Для отображения в корзине — полное имя с вариантом
+      const displayLabel = info.obj.variants.length > 1
         ? `${info.obj.name} — ${info.variant.label}`
         : info.obj.name;
       return `
         <div class="cart__item">
-          <span class="cart__item-name">${label}</span>
+          <span class="cart__item-name">${displayLabel}</span>
           <span class="cart__item-qty">${qty} шт.</span>
           <button class="cart__remove" data-remove="${id}">×</button>
         </div>
@@ -76,17 +77,17 @@ const Cart = {
     });
   },
 
+  // ВАЖНО: label — чистый, без префикса «Объект — ...»
+  // Именно это уходит в payload.objects и дальше в столбец E.
   getData() {
     return Object.entries(this.items).map(([id, qty]) => {
       const info = findVariant(id);
-      let label = id;
+      let label = '';
       let sheetName = id;
       let groupNum = null;
       if (info) {
-        label = info.obj.variants.length > 1
-          ? `${info.obj.name} — ${info.variant.label}`
-          : info.obj.name;
-        sheetName = info.variant.sheetName || label;
+        label = info.variant.label || '';
+        sheetName = info.variant.sheetName || info.obj.name;
         groupNum = info.variant.groupNum || null;
       }
       return { id, qty, label, sheetName, groupNum };
@@ -128,11 +129,9 @@ const Cart = {
       return;
     }
 
-    // Валидация дат — функция validateDates определена в js/app.js
     const dateErr = validateDates(data);
     if (dateErr) {
       showToast(dateErr, 'error');
-      // Подсветить конфликтующие поля
       if (typeof validateAllDates === 'function') validateAllDates();
       return;
     }
