@@ -1,8 +1,10 @@
 // js/app.js
-// Флаги «ручного» ввода. Пока false — поле синхронизируется автоматически.
 let manualEnd = false;
 let manualInstall = false;
 let manualDismantle = false;
+let lastAutoInstall = '';
+let lastAutoDismantle = '';
+let prevStart = '';
 
 document.addEventListener('DOMContentLoaded', async () => {
   // Роутинг по табам
@@ -29,50 +31,78 @@ document.addEventListener('DOMContentLoaded', async () => {
   Catalog.init();
   Cart.init();
 
-  // ==== Даты: авто-подстановка + валидация ====
-  const formEl       = document.getElementById('application-form');
-  const startEl      = document.getElementById('date-start');
-  const endEl        = document.getElementById('date-end');
-  const installEl    = formEl ? formEl.querySelector('input[name="install"]')   : null;
-  const dismantleEl  = formEl ? formEl.querySelector('input[name="dismantle"]') : null;
+  const formEl      = document.getElementById('application-form');
+  const startEl     = document.getElementById('date-start');
+  const endEl       = document.getElementById('date-end');
+  const installEl   = formEl ? formEl.querySelector('input[name="install"]')   : null;
+  const dismantleEl = formEl ? formEl.querySelector('input[name="dismantle"]') : null;
 
-  if (startEl && endEl) {
-    startEl.addEventListener('input', () => {
-      if (!manualEnd) endEl.value = startEl.value;
-      // Пользователь меняет дату начала — разрешаем пересчитать монтаж заново
-      if (startEl.value) {
-        manualInstall = false;
-      }
-      autoFillDerivedDates();
-      validateAllDates();
-    });
+  // ==== date_start ====
+  // При изменении даты начала:
+  //   — если пользователь не трогал дату конца, копируем её из начала;
+  //   — пересчитываем монтаж (если он не «ручной»);
+  //   — пересчитываем демонтаж (если он не «ручной» и зависит от конца).
+  if (startEl) {
+    startEl.addEventListener('change', () => {
+      const v = startEl.value;
 
-    endEl.addEventListener('input', (e) => {
-      if (e.isTrusted) {
-        manualEnd = !!endEl.value;
-        if (manualEnd) endEl.classList.remove('form__field--auto');
-        if (endEl.value) manualDismantle = false;
+      if (!manualEnd) {
+        if (!endEl.value || endEl.value === prevStart) {
+          endEl.value = v;
+          endEl.classList.toggle('form__field--auto', !!v);
+        }
       }
+      prevStart = v;
+
+      // Дата начала поменялась — разрешаем пересчитать монтаж
+      manualInstall = false;
+
       autoFillDerivedDates();
       validateAllDates();
     });
   }
 
+  // ==== date_end ====
+  if (endEl) {
+    endEl.addEventListener('change', () => {
+      if (!endEl.value) {
+        manualEnd = false;
+        endEl.classList.remove('form__field--auto');
+      } else {
+        manualEnd = true;
+        endEl.classList.remove('form__field--auto');
+      }
+      // Дата конца поменялась — разрешаем пересчитать демонтаж
+      manualDismantle = false;
+
+      autoFillDerivedDates();
+      validateAllDates();
+    });
+  }
+
+  // ==== install ====
   if (installEl) {
-    installEl.addEventListener('input', (e) => {
-      if (e.isTrusted) {
-        manualInstall = !!installEl.value;
-        installEl.classList.toggle('form__field--auto', !manualInstall && !!installEl.value);
+    installEl.addEventListener('change', () => {
+      if (!installEl.value) {
+        manualInstall = false;
+        installEl.classList.remove('form__field--auto');
+      } else if (installEl.value !== lastAutoInstall) {
+        manualInstall = true;
+        installEl.classList.remove('form__field--auto');
       }
       validateAllDates();
     });
   }
 
+  // ==== dismantle ====
   if (dismantleEl) {
-    dismantleEl.addEventListener('input', (e) => {
-      if (e.isTrusted) {
-        manualDismantle = !!dismantleEl.value;
-        dismantleEl.classList.toggle('form__field--auto', !manualDismantle && !!dismantleEl.value);
+    dismantleEl.addEventListener('change', () => {
+      if (!dismantleEl.value) {
+        manualDismantle = false;
+        dismantleEl.classList.remove('form__field--auto');
+      } else if (dismantleEl.value !== lastAutoDismantle) {
+        manualDismantle = true;
+        dismantleEl.classList.remove('form__field--auto');
       }
       validateAllDates();
     });
@@ -88,12 +118,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   lightbox.addEventListener('click', (e) => {
     if (e.target === lightbox) closeLightbox();
   });
-
   lightboxClose.addEventListener('click', (e) => {
     e.stopPropagation();
     closeLightbox();
   });
-
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeLightbox();
   });
@@ -110,8 +138,8 @@ function showToast(message, type = '') {
 }
 
 // ==== АВТО-ПОДСТАНОВКА МОНТАЖА И ДЕМОНТАЖА ====
-// Монтаж   = дата начала − 1 день, 09:00
-// Демонтаж = дата конца, 18:00
+// Монтаж   = дата начала − 1 день, 12:00
+// Демонтаж = дата конца, 19:00
 function autoFillDerivedDates() {
   const form = document.getElementById('application-form');
   if (!form) return;
@@ -126,13 +154,13 @@ function autoFillDerivedDates() {
   if (!manualInstall) {
     if (startEl.value) {
       const desired = computeInstall(startEl.value);
-      if (installEl.value !== desired) {
-        installEl.value = desired;
-      }
+      installEl.value = desired;
       installEl.classList.add('form__field--auto');
+      lastAutoInstall = desired;
     } else {
       installEl.value = '';
       installEl.classList.remove('form__field--auto');
+      lastAutoInstall = '';
     }
   }
 
@@ -140,13 +168,13 @@ function autoFillDerivedDates() {
   if (!manualDismantle) {
     if (endEl.value) {
       const desired = computeDismantle(endEl.value);
-      if (dismantleEl.value !== desired) {
-        dismantleEl.value = desired;
-      }
+      dismantleEl.value = desired;
       dismantleEl.classList.add('form__field--auto');
+      lastAutoDismantle = desired;
     } else {
       dismantleEl.value = '';
       dismantleEl.classList.remove('form__field--auto');
+      lastAutoDismantle = '';
     }
   }
 }
@@ -157,14 +185,27 @@ function computeInstall(dateStr) {
   const yyyy = d.getFullYear();
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}T09:00`;
+  return `${yyyy}-${mm}-${dd}T12:00`;
 }
 
 function computeDismantle(dateStr) {
-  return dateStr + 'T18:00';
+  return dateStr + 'T19:00';
 }
 
-// ==== ОГРАНИЧЕНИЯ min/max НА ИНПУТАХ ====
+function prevDay(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() - 1);
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+// ==== ОГРАНИЧЕНИЯ min/max ====
+// Правила (по календарным датам, время не учитывается):
+//   монтаж   — СТРОГО раньше даты начала
+//   демонтаж — не раньше даты конца (можно в день конца)
+//   монтаж   — не позже демонтажа
 function updateDateConstraints() {
   const form = document.getElementById('application-form');
   if (!form) return;
@@ -175,58 +216,60 @@ function updateDateConstraints() {
   const dismantleEl = form.querySelector('input[name="dismantle"]');
   if (!startEl || !endEl || !installEl || !dismantleEl) return;
 
-  const startVal     = startEl.value;
-  const endVal       = endEl.value;
-  const installVal   = installEl.value;
-  const dismantleVal = dismantleEl.value;
+  const startDate     = startEl.value     ? startEl.value.slice(0, 10)     : '';
+  const endDate       = endEl.value       ? endEl.value.slice(0, 10)       : '';
+  const installDate   = installEl.value   ? installEl.value.slice(0, 10)   : '';
+  const dismantleDate = dismantleEl.value ? dismantleEl.value.slice(0, 10) : '';
 
-  if (startVal) endEl.min = startVal;
+  // Дата конца — не раньше начала
+  if (startDate) endEl.min = startDate;
   else endEl.removeAttribute('min');
 
-  if (startVal) installEl.max = startVal + 'T23:59';
+  // Монтаж — строго до начала: max = (start − 1), 23:59
+  if (startDate) installEl.max = prevDay(startDate) + 'T23:59';
   else installEl.removeAttribute('max');
 
-  if (endVal) dismantleEl.min = endVal + 'T00:00';
+  // Демонтаж — не раньше конца
+  if (endDate) dismantleEl.min = endDate + 'T00:00';
   else dismantleEl.removeAttribute('min');
 
-  if (dismantleVal && (!installEl.max || dismantleVal < installEl.max)) {
-    installEl.max = dismantleVal;
+  // Монтаж не позже демонтажа
+  if (dismantleDate) {
+    const candidate = dismantleDate + 'T23:59';
+    if (!installEl.max || candidate < installEl.max) installEl.max = candidate;
   }
-  if (installVal && (!dismantleEl.min || installVal > dismantleEl.min)) {
-    dismantleEl.min = installVal;
+
+  // Демонтаж не раньше монтажа
+  if (installDate) {
+    const candidate = installDate + 'T00:00';
+    if (!dismantleEl.min || candidate > dismantleEl.min) dismantleEl.min = candidate;
   }
 }
 
-// ==== ЛОГИЧЕСКАЯ ВАЛИДАЦИЯ ДАТ ====
+// ==== ЛОГИЧЕСКАЯ ВАЛИДАЦИЯ ====
+// Сравниваем только календарные даты (год-месяц-день). Время игнорируем.
 function validateDates(data) {
-  const dStart     = data.date_start ? new Date(data.date_start) : null;
-  const dEnd       = data.date_end   ? new Date(data.date_end)   : null;
-  const dInstall   = data.install    ? new Date(data.install)    : null;
-  const dDismantle = data.dismantle  ? new Date(data.dismantle)  : null;
+  const startDate     = data.date_start ? data.date_start.slice(0, 10) : '';
+  const endDate       = data.date_end   ? data.date_end.slice(0, 10)   : '';
+  const installDate   = data.install    ? data.install.slice(0, 10)    : '';
+  const dismantleDate = data.dismantle  ? data.dismantle.slice(0, 10)  : '';
 
-  if (dStart && dEnd && dStart > dEnd) {
+  if (startDate && endDate && startDate > endDate) {
     return 'Дата начала позже даты окончания';
   }
-  if (dInstall && dStart) {
-    const startEndOfDay = new Date(dStart);
-    startEndOfDay.setHours(23, 59, 59, 999);
-    if (dInstall > startEndOfDay) {
-      return 'Монтаж не может быть позже начала мероприятия';
-    }
+  if (installDate && startDate && installDate >= startDate) {
+    return 'Монтаж должен быть раньше начала мероприятия';
   }
-  if (dDismantle && dEnd) {
-    const endStartOfDay = new Date(dEnd);
-    endStartOfDay.setHours(0, 0, 0, 0);
-    if (dDismantle < endStartOfDay) {
-      return 'Демонтаж не может быть раньше окончания мероприятия';
-    }
+  if (dismantleDate && endDate && dismantleDate < endDate) {
+    return 'Демонтаж не может быть раньше окончания мероприятия';
   }
-  if (dInstall && dDismantle && dInstall > dDismantle) {
+  if (installDate && dismantleDate && installDate > dismantleDate) {
     return 'Монтаж не может быть позже демонтажа';
   }
   return null;
 }
 
+// Подсветка красным — ТОЛЬКО когда есть ошибка
 function validateAllDates() {
   updateDateConstraints();
 
