@@ -4,7 +4,7 @@ const API = {
     if (CONFIG.DEMO_MODE) {
       console.log('DEMO POST:', payload);
       await new Promise(r => setTimeout(r, 800));
-      return { success: true, applicationId: 'DEMO_' + Date.now() };
+      return { success: true, applicationId: 'DEMO_' + Date.now(), row: 2 };
     }
 
     const response = await fetch(CONFIG.API_URL, {
@@ -33,6 +33,15 @@ const API = {
   async getObjectDetails() {
     if (CONFIG.DEMO_MODE) return { success: true, data: {} };
     const response = await fetch(CONFIG.API_URL + '?action=getObjectDetails');
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return await response.json();
+  },
+
+  async getApplication(row) {
+    if (CONFIG.DEMO_MODE) {
+      return { success: true, row: row, data: {} };
+    }
+    const response = await fetch(CONFIG.API_URL + '?action=getApplication&row=' + encodeURIComponent(row));
     if (!response.ok) throw new Error('HTTP ' + response.status);
     return await response.json();
   }

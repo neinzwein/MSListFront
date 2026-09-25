@@ -44,6 +44,18 @@ const Cart = {
     this.render();
   },
 
+  loadFromObjects(objects) {
+    this.items = {};
+    (objects || []).forEach(o => {
+      if (!o.id) return;
+      const info = findVariant(o.id);
+      const max = info ? Math.max(0, Number(info.variant.available) || 0) : 0;
+      const qty = Math.max(0, Math.min(Number(o.qty) || 0, max));
+      if (qty > 0) this.items[o.id] = qty;
+    });
+    this.render();
+  },
+
   render() {
     const entries = Object.entries(this.items);
     this.count.textContent = entries.length;
@@ -56,13 +68,12 @@ const Cart = {
     this.body.innerHTML = entries.map(([id, qty]) => {
       const info = findVariant(id);
       if (!info) return '';
-      // Для отображения в корзине — полное имя с вариантом
-      const displayLabel = info.obj.variants.length > 1
+      const label = info.obj.variants.length > 1
         ? `${info.obj.name} — ${info.variant.label}`
         : info.obj.name;
       return `
         <div class="cart__item">
-          <span class="cart__item-name">${displayLabel}</span>
+          <span class="cart__item-name">${label}</span>
           <span class="cart__item-qty">${qty} шт.</span>
           <button class="cart__remove" data-remove="${id}">×</button>
         </div>
@@ -77,8 +88,6 @@ const Cart = {
     });
   },
 
-  // ВАЖНО: label — чистый, без префикса «Объект — ...»
-  // Именно это уходит в payload.objects и дальше в столбец E.
   getData() {
     return Object.entries(this.items).map(([id, qty]) => {
       const info = findVariant(id);
@@ -136,8 +145,11 @@ const Cart = {
       return;
     }
 
+    const isEditing = !!window.editingRow;
+
     const payload = {
-      action: 'submitApplication',
+      action: isEditing ? 'updateApplication' : 'submitApplication',
+      row: isEditing ? window.editingRow : undefined,
       event: data.event || '',
       participants: data.participants || '',
       date_start: data.date_start || '',
@@ -152,19 +164,23 @@ const Cart = {
     };
 
     this.submitBtn.disabled = true;
-    this.submitBtn.textContent = textValue && objects.length === 0
-      ? 'Распознаём текст...'
-      : 'Отправка...';
+    this.submitBtn.textContent = isEditing
+      ? 'Обновление...'
+      : (textValue && objects.length === 0 ? 'Распознаём текст...' : 'Отправка...');
 
     try {
       const result = await API.post(payload);
       if (result.success) {
-        showToast('Заявка отправлена!', 'success');
+        showToast(isEditing ? 'Заявка обновлена!' : 'Заявка отправлена!', 'success');
         this.clear();
         form.reset();
         if (textEl) textEl.value = '';
+        if (isEditing) {
+          if (typeof window.clearEditingMode === 'function') window.clearEditingMode();
+        }
         setTimeout(() => {
-          window.location.href = 'success.html?id=' + result.applicationId;
+          window.location.href = 'success.html?id=' + result.applicationId +
+            (result.row ? '&row=' + result.row : '');
         }, 1500);
       } else {
         showToast(result.error || 'Ошибка отправки', 'error');
@@ -173,7 +189,9 @@ const Cart = {
       showToast('Ошибка соединения: ' + err.message, 'error');
     } finally {
       this.submitBtn.disabled = false;
-      this.submitBtn.textContent = 'Отправить заявку';
+      this.submitBtn.textContent = window.editingRow
+        ? ('Обновить заявку №' + window.editingRow)
+        : 'Отправить заявку';
     }
   }
 };
