@@ -8,20 +8,47 @@
 <body>
   <div class="container" style="max-width: 600px; margin: 100px auto; text-align: center;">
     <div style="font-size: 72px; margin-bottom: 20px;">✅</div>
-    <h1>Заявка отправлена</h1>
+    <h1 id="page-title">Заявка отправлена</h1>
     <p style="color: #6B5B58; margin: 20px 0;">
       Номер заявки: <strong id="app-id">—</strong>
     </p>
-    <p style="color: #6B5B58;">
+    <p style="color: #6B5B58;" id="hint">
       Заявка попала в таблицу. Ответственный получит уведомление.
+    </p>
+    <p style="color: #6B5B58; font-size: 13px; margin-top: 12px;" id="edit-hint">
+      Чтобы изменить заявку — на главной странице нажмите «Изменить заявку» и введите этот номер.
     </p>
     <a href="index.html" class="btn btn--primary" style="display: inline-block; width: auto; margin-top: 20px; text-decoration: none;">
       Вернуться на главную
     </a>
   </div>
   <script>
-    document.getElementById('app-id').textContent =
-      new URLSearchParams(location.search).get('id') || '—';
+    (function() {
+      var params = new URLSearchParams(location.search);
+      var row = params.get('row');
+      var id = params.get('id');
+      var isUpdate = params.get('updated') === '1';
+
+      var titleEl = document.getElementById('page-title');
+      var idEl = document.getElementById('app-id');
+      var hintEl = document.getElementById('hint');
+
+      if (isUpdate) {
+        titleEl.textContent = 'Заявка обновлена';
+        hintEl.textContent = 'Данные в таблице перезаписаны. Брони обновлены.';
+      }
+
+      // Показываем номер строки — если есть. Иначе APP-id.
+      if (row) {
+        idEl.textContent = '№' + row;
+      } else if (id) {
+        idEl.textContent = id;
+        document.getElementById('edit-hint').style.display = 'none';
+      } else {
+        idEl.textContent = '—';
+        document.getElementById('edit-hint').style.display = 'none';
+      }
+    })();
   </script>
 </body>
 </html>
