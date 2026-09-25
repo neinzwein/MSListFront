@@ -5,11 +5,10 @@ let manualDismantle = false;
 let lastAutoInstall = '';
 let lastAutoDismantle = '';
 
-// Номер редактируемой заявки (null, если новая)
 window.editingRow = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
-  // Роутинг по табам
+  // ==== Роутинг по табам (кроме кнопки «Презентация» — её обрабатываем отдельно) ====
   document.querySelectorAll('.nav__btn[data-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.nav__btn').forEach(b => b.classList.remove('nav__btn--active'));
@@ -19,7 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  // Подгружаем характеристики из листа «Наличие»
+  // ==== Характеристики из «Наличия» ====
   window.OBJECT_DETAILS = {};
   try {
     const res = await API.getObjectDetails();
@@ -82,7 +81,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const lightboxClose = document.getElementById('lightbox-close');
   lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
   lightboxClose.addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeLightbox(); closeEditModal(); } });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeLightbox(); closeEditModal(); }
+  });
 
   // ==== Модалка редактирования ====
   const editBtn = document.getElementById('edit-application-btn');
@@ -97,13 +98,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   const modalLoad = document.getElementById('edit-modal-load');
   if (modalLoad) modalLoad.addEventListener('click', loadApplicationForEdit);
 
-  const modal = document.getElementById('edit-modal');
-  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeEditModal(); });
+  const editModal = document.getElementById('edit-modal');
+  if (editModal) editModal.addEventListener('click', (e) => {
+    if (e.target === editModal) closeEditModal();
+  });
 
   const editInput = document.getElementById('edit-row-input');
   if (editInput) editInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') loadApplicationForEdit();
   });
+
+  // ==== Google-авторизация ====
+  initGoogleAuth();
 });
 
 function showToast(message, type = '') {
@@ -114,7 +120,75 @@ function showToast(message, type = '') {
   toast._timer = setTimeout(() => { toast.className = 'toast'; }, 4000);
 }
 
-// ============ МОДАЛКА ============
+// ============ GOOGLE AUTH ============
+function initGoogleAuth() {
+  if (!window.google || !CONFIG.GOOGLE_CLIENT_ID ||
+      CONFIG.GOOGLE_CLIENT_ID.indexOf('ВСТАВЬ') === 0) {
+    console.warn('Google Identity Services не подключён или не задан CLIENT_ID');
+    return;
+  }
+
+  try {
+    google.accounts.id.initialize({
+      client_id: CONFIG.GOOGLE_CLIENT_ID,
+      callback: handleGoogleCredential,
+      auto_select: true,
+      cancel_on_tap_outside: false
+    });
+    google.accounts.id.prompt();
+  } catch (e) {
+    console.warn('Ошибка инициализации Google Auth:', e);
+  }
+}
+
+function handleGoogleCredential(response) {
+  let payload;
+  try {
+    payload = parseJwt(response.credential);
+  } catch (e) {
+    console.warn('Не удалось прочитать токен Google:', e);
+    return;
+  }
+  const email = (payload.email || '').toLowerCase();
+  const allowed = (CONFIG.ALLOWED_EMAILS || []).map(e => e.toLowerCase());
+
+  if (!allowed.includes(email)) {
+    console.log('Google-вход: email не в списке — ' + email);
+    return;
+  }
+
+  console.log('Google-вход: доступ разрешён — ' + email);
+  grantPresentationAccess();
+}
+
+function grantPresentationAccess() {
+  const btn = document.getElementById('presentation-tab-btn');
+  if (!btn) return;
+  btn.style.display = '';
+
+  if (window.Presentation && !Presentation._initialized) {
+    Presentation.init();
+    Presentation._initialized = true;
+  }
+
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav__btn').forEach(b => b.classList.remove('nav__btn--active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('tab--active'));
+    btn.classList.add('nav__btn--active');
+    document.getElementById('tab-presentation').classList.add('tab--active');
+  });
+}
+
+function parseJwt(token) {
+  const base64Url = token.split('.')[1];
+  const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+  const json = decodeURIComponent(atob(base64).split('').map(c =>
+    '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+  ).join(''));
+  return JSON.parse(json);
+}
+
+// ============ МОДАЛКА РЕДАКТИРОВАНИЯ ============
 function openEditModal() {
   const modal = document.getElementById('edit-modal');
   const input = document.getElementById('edit-row-input');
@@ -159,34 +233,28 @@ function fillFormFromApplication(row, appData) {
   const form = document.getElementById('application-form');
   if (!form) return;
 
-  // Заполняем поля формы
   ['event', 'participants', 'date_start', 'date_end', 'install', 'dismantle', 'place', 'responsible']
     .forEach(name => {
       const el = form.querySelector(`[name="${name}"]`);
       if (el) el.value = appData[name] || '';
     });
 
-  // Текст
   const rawText = document.getElementById('raw-text');
   if (rawText) rawText.value = appData.text || '';
 
-  // Объекты в корзину
   Cart.loadFromObjects(appData.objects || []);
   Catalog.render();
 
-  // Автоматику отключаем для уже заполненных полей
   manualEnd = !!appData.date_end;
   manualInstall = !!appData.install;
   manualDismantle = !!appData.dismantle;
 
-  // Показываем баннер
   window.editingRow = row;
   const banner = document.getElementById('edit-banner');
   const bannerRow = document.getElementById('edit-banner-row');
   if (banner) banner.style.display = 'block';
   if (bannerRow) bannerRow.textContent = '№' + row;
 
-  // Меняем текст кнопки submit
   const submitBtn = document.getElementById('submit-application');
   if (submitBtn) submitBtn.textContent = 'Обновить заявку №' + row;
 
