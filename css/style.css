@@ -790,3 +790,10 @@ body {
 
   .edit-banner__inner { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
+/* ==== Вкладка «Презентация» ==== */
+.pres-actions {
+  margin-top: 24px;
+  display: flex;
+  gap: 12px;
+}
+.pres-actions .btn { width: auto; }
