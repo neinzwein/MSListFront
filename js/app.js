@@ -5,9 +5,12 @@ let manualDismantle = false;
 let lastAutoInstall = '';
 let lastAutoDismantle = '';
 
+// Номер редактируемой заявки (null, если новая)
+window.editingRow = null;
+
 document.addEventListener('DOMContentLoaded', async () => {
   // Роутинг по табам
-  document.querySelectorAll('.nav__btn').forEach(btn => {
+  document.querySelectorAll('.nav__btn[data-tab]').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.nav__btn').forEach(b => b.classList.remove('nav__btn--active'));
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('tab--active'));
@@ -16,11 +19,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   });
 
-  // Подгружаем характеристики
+  // Подгружаем характеристики из листа «Наличие»
   window.OBJECT_DETAILS = {};
   try {
     const res = await API.getObjectDetails();
-    if (res && res.success && res.data) window.OBJECT_DETAILS = res.data;
+    if (res && res.success && res.data) {
+      window.OBJECT_DETAILS = res.data;
+    }
   } catch (err) {
     console.warn('Не удалось загрузить характеристики:', err);
   }
@@ -28,56 +33,43 @@ document.addEventListener('DOMContentLoaded', async () => {
   Catalog.init();
   Cart.init();
 
+  // ==== Даты ====
   const formEl      = document.getElementById('application-form');
   const startEl     = document.getElementById('date-start');
   const endEl       = document.getElementById('date-end');
   const installEl   = formEl ? formEl.querySelector('input[name="install"]')   : null;
   const dismantleEl = formEl ? formEl.querySelector('input[name="dismantle"]') : null;
 
-  // ==== date_start ====
-  // Слушаем ТОЛЬКО 'change' — не мешаем вводу с клавиатуры
-  if (startEl) {
+  if (startEl && endEl) {
     startEl.addEventListener('change', () => {
-      // Копируем дату в конец, если пользователь её не трогал
-      if (!manualEnd && endEl) endEl.value = startEl.value;
-      // Начало поменялось — разрешаем пересчитать монтаж
+      if (!manualEnd) endEl.value = startEl.value;
       manualInstall = false;
       autoFillDerivedDates();
       validateAllDates();
     });
   }
 
-  // ==== date_end ====
   if (endEl) {
     endEl.addEventListener('change', () => {
       manualEnd = !!endEl.value;
-      // Конец поменялся — разрешаем пересчитать демонтаж
       manualDismantle = false;
       autoFillDerivedDates();
       validateAllDates();
     });
   }
 
-  // ==== install ====
   if (installEl) {
     installEl.addEventListener('change', () => {
-      if (!installEl.value) {
-        manualInstall = false;
-      } else if (installEl.value !== lastAutoInstall) {
-        manualInstall = true;
-      }
+      if (!installEl.value) manualInstall = false;
+      else if (installEl.value !== lastAutoInstall) manualInstall = true;
       validateAllDates();
     });
   }
 
-  // ==== dismantle ====
   if (dismantleEl) {
     dismantleEl.addEventListener('change', () => {
-      if (!dismantleEl.value) {
-        manualDismantle = false;
-      } else if (dismantleEl.value !== lastAutoDismantle) {
-        manualDismantle = true;
-      }
+      if (!dismantleEl.value) manualDismantle = false;
+      else if (dismantleEl.value !== lastAutoDismantle) manualDismantle = true;
       validateAllDates();
     });
   }
@@ -88,16 +80,29 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ==== Лайтбокс ====
   const lightbox = document.getElementById('lightbox');
   const lightboxClose = document.getElementById('lightbox-close');
+  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+  lightboxClose.addEventListener('click', (e) => { e.stopPropagation(); closeLightbox(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeLightbox(); closeEditModal(); } });
 
-  lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox) closeLightbox();
-  });
-  lightboxClose.addEventListener('click', (e) => {
-    e.stopPropagation();
-    closeLightbox();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeLightbox();
+  // ==== Модалка редактирования ====
+  const editBtn = document.getElementById('edit-application-btn');
+  if (editBtn) editBtn.addEventListener('click', openEditModal);
+
+  const editCancelBtn = document.getElementById('edit-cancel-btn');
+  if (editCancelBtn) editCancelBtn.addEventListener('click', clearEditingMode);
+
+  const modalCancel = document.getElementById('edit-modal-cancel');
+  if (modalCancel) modalCancel.addEventListener('click', closeEditModal);
+
+  const modalLoad = document.getElementById('edit-modal-load');
+  if (modalLoad) modalLoad.addEventListener('click', loadApplicationForEdit);
+
+  const modal = document.getElementById('edit-modal');
+  if (modal) modal.addEventListener('click', (e) => { if (e.target === modal) closeEditModal(); });
+
+  const editInput = document.getElementById('edit-row-input');
+  if (editInput) editInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') loadApplicationForEdit();
   });
 });
 
@@ -109,14 +114,100 @@ function showToast(message, type = '') {
   toast._timer = setTimeout(() => { toast.className = 'toast'; }, 4000);
 }
 
-// ==== АВТО-ПОДСТАНОВКА ДАТ ====
-// Монтаж   = дата начала − 1 день (время 00:00 — нейтральное)
-// Демонтаж = дата конца (время 00:00)
-// Поля НЕ подсвечиваются жёлтым — это просто дата, пользователь сам выберет время.
-function autoFillDerivedDates() {
+// ============ МОДАЛКА ============
+function openEditModal() {
+  const modal = document.getElementById('edit-modal');
+  const input = document.getElementById('edit-row-input');
+  const err = document.getElementById('edit-error');
+  if (!modal) return;
+  err.textContent = '';
+  input.value = '';
+  modal.classList.add('modal--visible');
+  setTimeout(() => input.focus(), 50);
+}
+
+function closeEditModal() {
+  const modal = document.getElementById('edit-modal');
+  if (modal) modal.classList.remove('modal--visible');
+}
+
+async function loadApplicationForEdit() {
+  const input = document.getElementById('edit-row-input');
+  const err = document.getElementById('edit-error');
+  const row = Number(input.value);
+  if (!row || row < 2) {
+    err.textContent = 'Введите корректный номер заявки';
+    return;
+  }
+
+  err.textContent = 'Загрузка...';
+  try {
+    const res = await API.getApplication(row);
+    if (!res.success) {
+      err.textContent = res.error || 'Заявка не найдена';
+      return;
+    }
+    fillFormFromApplication(row, res.data);
+    closeEditModal();
+    showToast('Заявка №' + row + ' загружена', 'success');
+  } catch (e) {
+    err.textContent = 'Ошибка: ' + e.message;
+  }
+}
+
+function fillFormFromApplication(row, appData) {
   const form = document.getElementById('application-form');
   if (!form) return;
 
+  // Заполняем поля формы
+  ['event', 'participants', 'date_start', 'date_end', 'install', 'dismantle', 'place', 'responsible']
+    .forEach(name => {
+      const el = form.querySelector(`[name="${name}"]`);
+      if (el) el.value = appData[name] || '';
+    });
+
+  // Текст
+  const rawText = document.getElementById('raw-text');
+  if (rawText) rawText.value = appData.text || '';
+
+  // Объекты в корзину
+  Cart.loadFromObjects(appData.objects || []);
+  Catalog.render();
+
+  // Автоматику отключаем для уже заполненных полей
+  manualEnd = !!appData.date_end;
+  manualInstall = !!appData.install;
+  manualDismantle = !!appData.dismantle;
+
+  // Показываем баннер
+  window.editingRow = row;
+  const banner = document.getElementById('edit-banner');
+  const bannerRow = document.getElementById('edit-banner-row');
+  if (banner) banner.style.display = 'block';
+  if (bannerRow) bannerRow.textContent = '№' + row;
+
+  // Меняем текст кнопки submit
+  const submitBtn = document.getElementById('submit-application');
+  if (submitBtn) submitBtn.textContent = 'Обновить заявку №' + row;
+
+  validateAllDates();
+}
+
+function clearEditingMode() {
+  window.editingRow = null;
+  const banner = document.getElementById('edit-banner');
+  if (banner) banner.style.display = 'none';
+
+  const submitBtn = document.getElementById('submit-application');
+  if (submitBtn) submitBtn.textContent = 'Отправить заявку';
+
+  showToast('Режим редактирования отменён');
+}
+
+// ============ АВТО-ПОДСТАНОВКА ============
+function autoFillDerivedDates() {
+  const form = document.getElementById('application-form');
+  if (!form) return;
   const startEl     = form.querySelector('input[name="date_start"]');
   const endEl       = form.querySelector('input[name="date_end"]');
   const installEl   = form.querySelector('input[name="install"]');
@@ -159,47 +250,34 @@ function computeDismantle(dateStr) {
   return dateStr + 'T00:00';
 }
 
-// ==== КОНФЛИКТЫ ====
-// Возвращает Set имён полей, которые конфликтуют.
+// ============ КОНФЛИКТЫ ДАТ ============
 function getConflicts(data) {
   const startDate     = data.date_start ? data.date_start.slice(0, 10) : '';
   const endDate       = data.date_end   ? data.date_end.slice(0, 10)   : '';
   const installDate   = data.install    ? data.install.slice(0, 10)    : '';
   const dismantleDate = data.dismantle  ? data.dismantle.slice(0, 10)  : '';
-
   const conflicts = new Set();
 
-  // Начало позже конца
   if (startDate && endDate && startDate > endDate) {
-    conflicts.add('date_start');
-    conflicts.add('date_end');
+    conflicts.add('date_start'); conflicts.add('date_end');
   }
-  // Монтаж НЕ раньше начала (должен быть строго раньше)
   if (installDate && startDate && installDate >= startDate) {
-    conflicts.add('install');
-    conflicts.add('date_start');
+    conflicts.add('install'); conflicts.add('date_start');
   }
-  // Демонтаж раньше конца
   if (dismantleDate && endDate && dismantleDate < endDate) {
-    conflicts.add('dismantle');
-    conflicts.add('date_end');
+    conflicts.add('dismantle'); conflicts.add('date_end');
   }
-  // Монтаж позже демонтажа
   if (installDate && dismantleDate && installDate > dismantleDate) {
-    conflicts.add('install');
-    conflicts.add('dismantle');
+    conflicts.add('install'); conflicts.add('dismantle');
   }
   return conflicts;
 }
 
-// ==== ПОДСВЕТКА КОНФЛИКТУЮЩИХ ПОЛЕЙ ====
 function validateAllDates() {
   const form = document.getElementById('application-form');
   if (!form) return;
-
   const data = Object.fromEntries(new FormData(form));
   const conflicts = getConflicts(data);
-
   ['date_start', 'date_end', 'install', 'dismantle'].forEach(name => {
     const el = form.querySelector(`input[name="${name}"]`);
     if (!el) return;
@@ -207,16 +285,13 @@ function validateAllDates() {
   });
 }
 
-// ==== ПРОВЕРКА ПЕРЕД ОТПРАВКОЙ ====
 function validateDates(data) {
   const conflicts = getConflicts(data);
   if (conflicts.size === 0) return null;
-
   const startDate     = data.date_start ? data.date_start.slice(0, 10) : '';
   const endDate       = data.date_end   ? data.date_end.slice(0, 10)   : '';
   const installDate   = data.install    ? data.install.slice(0, 10)    : '';
   const dismantleDate = data.dismantle  ? data.dismantle.slice(0, 10)  : '';
-
   if (startDate && endDate && startDate > endDate) return 'Дата начала позже даты окончания';
   if (installDate && startDate && installDate >= startDate) return 'Монтаж должен быть раньше начала мероприятия';
   if (dismantleDate && endDate && dismantleDate < endDate) return 'Демонтаж не может быть раньше окончания мероприятия';
@@ -224,7 +299,7 @@ function validateDates(data) {
   return 'Проверьте даты';
 }
 
-// ==== Лайтбокс ====
+// ============ ЛАЙТБОКС ============
 function openLightbox(src, caption, lookupKey) {
   const box = document.getElementById('lightbox');
   const img = document.getElementById('lightbox-img');
