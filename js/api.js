@@ -44,5 +44,22 @@ const API = {
     const response = await fetch(CONFIG.API_URL + '?action=getApplication&row=' + encodeURIComponent(row));
     if (!response.ok) throw new Error('HTTP ' + response.status);
     return await response.json();
+  },
+
+  async generatePresentation(objects) {
+    if (CONFIG.DEMO_MODE) {
+      await new Promise(r => setTimeout(r, 800));
+      return { success: true, pptxUrl: '#', pdfUrl: '#', slideCount: 10 };
+    }
+    const response = await fetch(CONFIG.API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'generatePresentation',
+        objects: objects
+      })
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return await response.json();
   }
 };
