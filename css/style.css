@@ -677,10 +677,3 @@ body {
 .form input.form__field--auto:focus {
   background: #FFF7C9;
 }
-/* Подсветка авто-заполненных дат */
-.form input.form__field--auto {
-  background: #FFF2A8;
-}
-.form input.form__field--auto:focus {
-  background: #FFF7C9;
-}
