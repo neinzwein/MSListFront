@@ -670,10 +670,12 @@ body {
   }
   .lightbox__close { top: 8px; right: 8px; width: 38px; height: 38px; font-size: 22px; }
 }
-/* Подсветка авто-заполненных дат */
-.form input.form__field--auto {
+/* Жёлтая подсветка конфликтующих полей */
+.form input.form__field--conflict {
   background: #FFF2A8;
+  border-color: #C68A1E;
 }
-.form input.form__field--auto:focus {
+.form input.form__field--conflict:focus {
   background: #FFF7C9;
+  border-color: #C68A1E;
 }
