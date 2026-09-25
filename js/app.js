@@ -50,7 +50,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   if (installEl)   installEl.addEventListener('change', validateAllDates);
+  if (installEl)   installEl.addEventListener('input', validateAllDates);
   if (dismantleEl) dismantleEl.addEventListener('change', validateAllDates);
+  if (dismantleEl) dismantleEl.addEventListener('input', validateAllDates);
+
+  // Первичная установка ограничений
+  updateDateConstraints();
 
   // ==== Лайтбокс ====
   const lightbox = document.getElementById('lightbox');
@@ -80,8 +85,56 @@ function showToast(message, type = '') {
   }, 4000);
 }
 
-// ==== ВАЛИДАЦИЯ ДАТ ====
+// ==== ОГРАНИЧЕНИЯ min/max НА ИНПУТАХ ====
+// Устанавливает браузерные ограничения, чтобы нельзя было даже
+// выбрать нелогичные даты в календаре.
+function updateDateConstraints() {
+  const form = document.getElementById('application-form');
+  if (!form) return;
+
+  const startEl     = form.querySelector('input[name="date_start"]');
+  const endEl       = form.querySelector('input[name="date_end"]');
+  const installEl   = form.querySelector('input[name="install"]');
+  const dismantleEl = form.querySelector('input[name="dismantle"]');
+  if (!startEl || !endEl || !installEl || !dismantleEl) return;
+
+  const startVal     = startEl.value;
+  const endVal       = endEl.value;
+  const installVal   = installEl.value;
+  const dismantleVal = dismantleEl.value;
+
+  // 1. Конец — не раньше начала
+  if (startVal) endEl.min = startVal;
+  else endEl.removeAttribute('min');
+
+  // 2. Монтаж — не позже конца дня начала мероприятия
+  if (startVal) installEl.max = startVal + 'T23:59';
+  else installEl.removeAttribute('max');
+
+  // 3. Демонтаж — не раньше начала дня окончания мероприятия
+  if (endVal) dismantleEl.min = endVal + 'T00:00';
+  else dismantleEl.removeAttribute('min');
+
+  // 4. Монтаж не позже демонтажа (если демонтаж уже указан)
+  if (dismantleVal) {
+    if (!installEl.max || dismantleVal < installEl.max) {
+      installEl.max = dismantleVal;
+    }
+  }
+
+  // 5. Демонтаж не раньше монтажа (если монтаж уже указан)
+  if (installVal) {
+    if (!dismantleEl.min || installVal > dismantleEl.min) {
+      dismantleEl.min = installVal;
+    }
+  }
+}
+
+// ==== ЛОГИЧЕСКАЯ ВАЛИДАЦИЯ ДАТ ====
 // Возвращает текст ошибки или null, если всё ок.
+// Сравниваем «по-человечески»:
+//   монтаж <= конец дня начала мероприятия
+//   демонтаж >= начало дня окончания мероприятия
 function validateDates(data) {
   const dStart     = data.date_start ? new Date(data.date_start) : null;
   const dEnd       = data.date_end   ? new Date(data.date_end)   : null;
@@ -91,22 +144,37 @@ function validateDates(data) {
   if (dStart && dEnd && dStart > dEnd) {
     return 'Дата начала позже даты окончания';
   }
-  if (dInstall && dStart && dInstall > dStart) {
-    return 'Монтаж не может быть позже начала мероприятия';
+
+  if (dInstall && dStart) {
+    const startEndOfDay = new Date(dStart);
+    startEndOfDay.setHours(23, 59, 59, 999);
+    if (dInstall > startEndOfDay) {
+      return 'Монтаж не может быть позже начала мероприятия';
+    }
   }
-  if (dDismantle && dEnd && dDismantle < dEnd) {
-    return 'Демонтаж не может быть раньше окончания мероприятия';
+
+  if (dDismantle && dEnd) {
+    const endStartOfDay = new Date(dEnd);
+    endStartOfDay.setHours(0, 0, 0, 0);
+    if (dDismantle < endStartOfDay) {
+      return 'Демонтаж не может быть раньше окончания мероприятия';
+    }
   }
+
   if (dInstall && dDismantle && dInstall > dDismantle) {
     return 'Монтаж не может быть позже демонтажа';
   }
+
   return null;
 }
 
-// Живая подсветка полей. Ошибку не выкидываем, только красим.
+// Проверяет логику и подсвечивает поля
 function validateAllDates() {
+  updateDateConstraints();
+
   const form = document.getElementById('application-form');
-  if (!form) return;
+  if (!form) return null;
+
   const data = Object.fromEntries(new FormData(form));
   const err = validateDates(data);
 
@@ -116,6 +184,8 @@ function validateAllDates() {
     if (!el) return;
     el.style.borderColor = err ? '#B03A3A' : '';
   });
+
+  return err;
 }
 
 function openLightbox(src, caption, lookupKey) {
