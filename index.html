@@ -6,6 +6,7 @@
   <title>Заявка на арт-объекты</title>
   <link rel="icon" type="image/png" href="assets/logo.png">
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
   <header class="header">
@@ -16,6 +17,7 @@
       <nav class="nav">
         <button class="nav__btn nav__btn--active" data-tab="catalog">Каталог</button>
         <button class="nav__btn" data-tab="text">Текстом</button>
+        <button class="nav__btn" id="presentation-tab-btn" style="display:none;">Презентация</button>
         <button class="nav__btn" id="edit-application-btn">Изменить заявку</button>
       </nav>
     </div>
@@ -29,6 +31,7 @@
   </div>
 
   <main class="container main">
+    <!-- ТАБ: Каталог -->
     <section class="tab tab--active" id="tab-catalog">
       <form class="form form--compact" id="application-form">
         <div class="form__row">
@@ -94,10 +97,31 @@
       <div class="catalog" id="catalog-grid"></div>
     </section>
 
+    <!-- ТАБ: Текстом -->
     <section class="tab" id="tab-text">
       <h2>Текст заявки</h2>
       <p class="hint">Вставьте текст заявки. ИИ распознает поля и объекты. Если чего-то не хватает — заполните вручную на вкладке «Каталог».</p>
       <textarea id="raw-text" placeholder="Вставьте сюда текст заявки..."></textarea>
+    </section>
+
+    <!-- ТАБ: Презентация (только для разрешённых email) -->
+    <section class="tab" id="tab-presentation">
+      <h2>Создание презентации</h2>
+      <p class="hint">
+        Выберите объекты — из шаблона будут собраны только нужные слайды.
+        Количество влияет на число копий слайда (если на слайде нет метки <code>{{qty}}</code>).
+      </p>
+      <div class="filters">
+        <input type="search" id="pres-search" placeholder="Поиск объекта...">
+        <select id="pres-group">
+          <option value="">Все группы</option>
+        </select>
+      </div>
+      <div class="catalog" id="pres-grid"></div>
+
+      <div class="pres-actions">
+        <button class="btn btn--primary" id="pres-generate">Создать презентацию</button>
+      </div>
     </section>
   </main>
 
@@ -129,6 +153,7 @@
     </div>
   </div>
 
+  <!-- Модалка: редактирование заявки -->
   <div class="modal" id="edit-modal">
     <div class="modal__box">
       <h3>Изменить заявку</h3>
@@ -142,11 +167,27 @@
     </div>
   </div>
 
+  <!-- Модалка: результат генерации презентации -->
+  <div class="modal" id="pres-result">
+    <div class="modal__box">
+      <h3>Презентация готова</h3>
+      <p class="modal__hint" id="pres-result-info"></p>
+      <div class="modal__actions" style="justify-content: flex-start;">
+        <a class="btn btn--primary" id="pres-download-pptx" target="_blank" rel="noopener" style="text-decoration:none; display:inline-block; width:auto;">Скачать PPTX</a>
+        <a class="btn btn--secondary" id="pres-download-pdf" target="_blank" rel="noopener" style="text-decoration:none; display:inline-block; width:auto;">Скачать PDF</a>
+      </div>
+      <div class="modal__actions" style="margin-top:12px;">
+        <button class="btn btn--secondary" id="pres-result-close">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
   <script src="config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/cart.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/presentation.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
