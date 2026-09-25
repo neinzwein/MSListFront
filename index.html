@@ -16,12 +16,19 @@
       <nav class="nav">
         <button class="nav__btn nav__btn--active" data-tab="catalog">Каталог</button>
         <button class="nav__btn" data-tab="text">Текстом</button>
+        <button class="nav__btn" id="edit-application-btn">Изменить заявку</button>
       </nav>
     </div>
   </header>
 
+  <div class="edit-banner" id="edit-banner" style="display:none;">
+    <div class="container edit-banner__inner">
+      <span>Редактируется заявка <strong id="edit-banner-row">№—</strong></span>
+      <button class="edit-banner__cancel" id="edit-cancel-btn">Отменить редактирование</button>
+    </div>
+  </div>
+
   <main class="container main">
-    <!-- ТАБ: Каталог -->
     <section class="tab tab--active" id="tab-catalog">
       <form class="form form--compact" id="application-form">
         <div class="form__row">
@@ -87,7 +94,6 @@
       <div class="catalog" id="catalog-grid"></div>
     </section>
 
-    <!-- ТАБ: Текстом -->
     <section class="tab" id="tab-text">
       <h2>Текст заявки</h2>
       <p class="hint">Вставьте текст заявки. ИИ распознает поля и объекты. Если чего-то не хватает — заполните вручную на вкладке «Каталог».</p>
@@ -119,6 +125,19 @@
       <div class="lightbox__right">
         <div class="lightbox__caption" id="lightbox-caption"></div>
         <div class="lightbox__details" id="lightbox-details"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="edit-modal">
+    <div class="modal__box">
+      <h3>Изменить заявку</h3>
+      <p class="modal__hint">Введите номер заявки — он указан в последней строке примечания (столбец H) в таблице АО, в формате «Заявка №N».</p>
+      <input type="number" id="edit-row-input" placeholder="Например: 42" min="2">
+      <div class="modal__error" id="edit-error"></div>
+      <div class="modal__actions">
+        <button class="btn btn--secondary" id="edit-modal-cancel">Отмена</button>
+        <button class="btn btn--primary" id="edit-modal-load">Загрузить</button>
       </div>
     </div>
   </div>
