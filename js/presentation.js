@@ -231,7 +231,12 @@ const Presentation = {
     }
     document.getElementById('pres-download-pptx').href = res.pptxUrl;
     document.getElementById('pres-download-pdf').href = res.pdfUrl;
-    info.textContent = 'Слайдов в презентации: ' + res.slideCount + '. Ссылки живут, пока файл в Drive.';
+
+    let msg = 'Слайдов в презентации: ' + res.slideCount + '. Ссылки живут, пока файл в Drive.';
+    if (res.shareWarning) {
+      msg += ' ⚠️ Не удалось открыть доступ по ссылке — скачать файл сможет только владелец Drive.';
+    }
+    info.textContent = msg;
     modal.classList.add('modal--visible');
   }
 };
