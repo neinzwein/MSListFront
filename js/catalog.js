@@ -81,6 +81,18 @@ const Catalog = {
     const standHtml = this.renderVariant(obj, stand, true);
     const panelsHtml = panels.map(v => this.renderPanel(obj, v)).join('');
 
+    const schemeHtml = obj.panelsImage
+      ? `<div class="card__panels-scheme">
+           <img src="${obj.panelsImage}"
+                alt="Схема сменных панелей"
+                loading="lazy"
+                data-photo="${obj.panelsImage}"
+                data-caption="${obj.name} — схема сменных панелей"
+                data-sheet-name=""
+                class="variant__photo-img">
+         </div>`
+      : '';
+
     return `
       <div class="card" data-id="${obj.id}">
         <div class="card__header">
@@ -89,6 +101,7 @@ const Catalog = {
         </div>
 
         <div class="card__variants">${standHtml}</div>
+        ${schemeHtml}
 
         <div class="card__panels-title">Сменные панели (ферробумага)</div>
         <div class="card__panels">${panelsHtml}</div>
