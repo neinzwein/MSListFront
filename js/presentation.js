@@ -145,8 +145,8 @@ const Presentation = {
       ? `<img src="${v.photo}" alt="" loading="lazy"
               class="variant__photo-img"
               data-photo="${v.photo}"
-              data-caption="">
-         ` : '';
+              data-caption="">`
+      : '';
     const label = showLabel ? `<div class="variant__label">${v.label}</div>` : '';
     const status = unavail ? `<div class="variant__stock variant__stock--unavailable">Нет в наличии</div>` : '';
 
@@ -225,10 +225,12 @@ const Presentation = {
   showResult(res) {
     const modal = document.getElementById('pres-result');
     const info = document.getElementById('pres-result-info');
+
     const openLink = document.getElementById('pres-open-slides');
     if (openLink && res.fileId) {
       openLink.href = 'https://docs.google.com/presentation/d/' + res.fileId + '/edit';
     }
+
     document.getElementById('pres-download-pptx').href = res.pptxUrl;
     document.getElementById('pres-download-pdf').href = res.pdfUrl;
 
@@ -237,6 +239,7 @@ const Presentation = {
       msg += ' ⚠️ Не удалось открыть доступ по ссылке — скачать файл сможет только владелец Drive.';
     }
     info.textContent = msg;
+
     modal.classList.add('modal--visible');
   }
 };
