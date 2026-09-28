@@ -225,6 +225,10 @@ const Presentation = {
   showResult(res) {
     const modal = document.getElementById('pres-result');
     const info = document.getElementById('pres-result-info');
+    const openLink = document.getElementById('pres-open-slides');
+    if (openLink && res.fileId) {
+      openLink.href = 'https://docs.google.com/presentation/d/' + res.fileId + '/edit';
+    }
     document.getElementById('pres-download-pptx').href = res.pptxUrl;
     document.getElementById('pres-download-pdf').href = res.pdfUrl;
     info.textContent = 'Слайдов в презентации: ' + res.slideCount + '. Ссылки живут, пока файл в Drive.';
