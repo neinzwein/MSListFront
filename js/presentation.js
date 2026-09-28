@@ -15,6 +15,12 @@ const Presentation = {
     this.groupSelect.addEventListener('change', () => this.render());
 
     this.grid.addEventListener('click', (e) => {
+      const img = e.target.closest('.variant__photo-img');
+      if (img) {
+        e.stopPropagation();
+        openLightbox(img.dataset.photo, img.dataset.caption, img.dataset.sheetName);
+        return;
+      }
       const btn = e.target.closest('[data-pres-action]');
       if (btn) {
         e.preventDefault();
@@ -80,6 +86,10 @@ const Presentation = {
   },
 
   renderCard(obj) {
+    if (obj.id === 'info_stands') {
+      return this.renderStandCard(obj);
+    }
+
     const multiple = obj.variants.length > 1;
     const variantsHtml = obj.variants.map(v => this.renderVariant(v, multiple)).join('');
     return `
@@ -93,11 +103,50 @@ const Presentation = {
     `;
   },
 
+  renderStandCard(obj) {
+    const stand = obj.variants[0];
+    const panels = obj.variants.slice(1);
+
+    const standHtml = this.renderVariant(stand, true);
+    const panelsHtml = panels.map(v => this.renderPanel(v)).join('');
+
+    const schemeHtml = obj.panelsImage
+      ? `<div class="card__panels-scheme">
+           <img src="${obj.panelsImage}"
+                alt="Схема сменных панелей"
+                loading="lazy"
+                data-photo="${obj.panelsImage}"
+                data-caption="${obj.name} — схема сменных панелей"
+                data-sheet-name=""
+                class="variant__photo-img">
+         </div>`
+      : '';
+
+    return `
+      <div class="card" data-id="${obj.id}">
+        <div class="card__header">
+          <div class="card__group">${obj.group}</div>
+          <div class="card__title">${obj.name}</div>
+        </div>
+
+        <div class="card__variants">${standHtml}</div>
+        ${schemeHtml}
+
+        <div class="card__panels-title">Сменные панели (ферробумага)</div>
+        <div class="card__panels">${panelsHtml}</div>
+      </div>
+    `;
+  },
+
   renderVariant(v, showLabel) {
     const inCart = this.getQty(v.id);
     const unavail = !v.available || v.available <= 0;
     const photo = v.photo
-      ? `<img src="${v.photo}" alt="" loading="lazy" class="variant__photo-img">` : '';
+      ? `<img src="${v.photo}" alt="" loading="lazy"
+              class="variant__photo-img"
+              data-photo="${v.photo}"
+              data-caption="">
+         ` : '';
     const label = showLabel ? `<div class="variant__label">${v.label}</div>` : '';
     const status = unavail ? `<div class="variant__stock variant__stock--unavailable">Нет в наличии</div>` : '';
 
@@ -108,6 +157,24 @@ const Presentation = {
           ${label}
           ${status}
         </div>
+        <div class="card__qty">
+          <button data-pres-action="dec" data-id="${v.id}" ${inCart === 0 ? 'disabled' : ''}>−</button>
+          <input type="number" value="${inCart}" readonly>
+          <button data-pres-action="inc" data-id="${v.id}" ${unavail || inCart >= v.available ? 'disabled' : ''}>+</button>
+        </div>
+      </div>
+    `;
+  },
+
+  renderPanel(v) {
+    const inCart = this.getQty(v.id);
+    const unavail = !v.available || v.available <= 0;
+    const status = unavail ? `<div class="panel__stock panel__stock--unavailable">Нет в наличии</div>` : '';
+
+    return `
+      <div class="panel ${inCart > 0 ? 'panel--in-cart' : ''} ${unavail ? 'panel--unavailable' : ''}">
+        <div class="panel__label">${v.label}</div>
+        ${status}
         <div class="card__qty">
           <button data-pres-action="dec" data-id="${v.id}" ${inCart === 0 ? 'disabled' : ''}>−</button>
           <input type="number" value="${inCart}" readonly>
